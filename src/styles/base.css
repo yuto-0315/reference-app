@@ -100,7 +100,8 @@ body {
 }
 
 .app {
-  max-width: 1200px;
+  /* 一覧と出力欄を横に並べるため、一覧の列が窮屈にならない幅まで広げる */
+  max-width: 1440px;
   margin: 0 auto;
   padding: 20px;
 }

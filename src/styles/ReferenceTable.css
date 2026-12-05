@@ -1,16 +1,61 @@
 .reference-table-container {
+  min-width: 0;
   background: var(--color-surface);
   border-radius: 8px;
   padding: 20px;
   border: 1px solid var(--color-border-primary);
-  margin-top: 30px;
+}
+
+/* 見出しと、文献を増やす操作（追加・AIで読み取る） */
+.list-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.list-heading-row .section-title {
+  margin-bottom: 0;
+}
+
+.list-heading-count {
+  margin-left: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.list-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* チェックにかかわる操作。表のすぐ上に置き、チェックする場所との対応を分かるようにする */
+.selection-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: var(--color-surfaceHover);
+  border-radius: 6px;
+}
+
+.selection-count {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-onSurface);
 }
 
 .table-controls {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   gap: 20px;
   flex-wrap: wrap;
 }
@@ -45,8 +90,8 @@
 }
 
 .sort-label {
-  font-size: 14px;
-  color: var(--color-text-secondary);
+  font-size: 13px;
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 
@@ -75,9 +120,10 @@
 }
 
 .table-info {
-  margin-bottom: 16px;
-  font-size: 14px;
-  color: var(--color-text-secondary);
+  margin-bottom: 12px;
+  font-size: 13px;
+  /* 押せない件数の表示は、リンクと見間違えないよう本文と同じ系統の色にする */
+  color: var(--color-text-muted);
 }
 
 .table-wrapper {
@@ -114,10 +160,10 @@
 }
 
 
-/* 行全体を赤くすると、未登録が多いときに一覧が赤だらけで警告として目立たなくなるため、この表示だけで示す */
+/* 誤りではなく「あとで登録するとよいもの」なので、エラーの赤ではなく控えめな色で、アイコンと文字で示す */
 .missing-reading-note {
   font-size: 11px;
-  color: var(--color-text-danger);
+  color: var(--color-text-muted);
   margin-top: 4px;
 }
 
@@ -125,7 +171,7 @@
   margin-left: 8px;
   padding: 0;
   font: inherit;
-  color: var(--color-text-danger);
+  color: var(--color-text-primary);
   text-decoration: underline;
   background: none;
   border: none;
@@ -155,33 +201,35 @@
   margin-top: 2px;
 }
 
-.publisher-cell {
-  max-width: 150px;
-  /* 補足の情報なので、テーマの色ではなく控えめな灰色にして、色の付いた文字を増やさない */
+/* 出版社・雑誌名とリンクは、書名の補足として下に控えめに出す */
+.title-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 4px;
+  font-size: 12px;
   color: var(--color-text-muted);
-  word-break: break-word;
-}
-
-.link-cell {
-  text-align: center;
-  min-width: 50px;
+  overflow-wrap: anywhere;
 }
 
 .external-link {
-  display: inline-block;
-  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  margin: -2px -4px;
   color: var(--color-text-primary);
-  text-decoration: none;
   border-radius: 4px;
   transition: background-color 0.15s ease;
 }
 
-.external-link:hover {
-  background: var(--color-surfaceHover);
+.external-link .lucide {
+  margin-right: 0;
 }
 
-.no-link {
-  color: var(--color-text-muted);
+.external-link:hover {
+  background: var(--color-surfaceHover);
 }
 
 .actions-cell {
@@ -218,10 +266,24 @@
 }
 
 .empty-table {
+  padding: 32px 24px;
+  font-size: 14px;
+  line-height: 1.7;
   text-align: center;
-  padding: 40px 20px;
-  color: var(--color-text-secondary);
-  font-style: italic;
+  color: var(--color-text-muted);
+  border: 1px dashed var(--color-border-secondary);
+  border-radius: 8px;
+}
+
+.empty-table p {
+  margin: 0;
+}
+
+.empty-table .empty-table-title {
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-onSurface);
 }
 
 /* 更新した直後の行は枠で示す（行の背景色は読み仮名未登録の表示に使っているため、背景は変えない） */
@@ -282,8 +344,3 @@
   white-space: nowrap;
 }
 
-/* まとめて編集が押せない理由を、ボタンの横に文字で示す */
-.bulk-actions-hint {
-  font-size: 13px;
-  color: var(--color-text-muted);
-}

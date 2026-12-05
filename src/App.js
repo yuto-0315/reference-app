@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import ReferenceForm from './components/ReferenceForm';
+import { buildEmptyFormData } from './components/ReferenceForm';
 import ReferenceTable from './components/ReferenceTable';
 import PreviewSection from './components/PreviewSection';
 import FileControls from './components/FileControls';
 import ThemeToggle from './components/ThemeToggle';
 import ReadingBulkModal from './components/ReadingBulkModal';
-import EditReferenceModal from './components/EditReferenceModal';
+import ReferenceFormModal from './components/ReferenceFormModal';
 import BulkEditModal from './components/BulkEditModal';
 import AiImportModal from './components/AiImportModal';
 import { applyReadings, applyFieldValue } from './utils/bulkEdit';
@@ -19,7 +19,7 @@ import {
   loadFromStorage, readStoredReferences, saveToStorage, findDuplicate, validateAndCleanData, stripComputedFields,
   planImport, createUndo, removeContentDuplicates, CORRUPT_BACKUP_SUFFIX
 } from './utils/dataUtils';
-import { BookOpenText, Library, Sparkles, X } from 'lucide-react';
+import { BookOpenText, Library, X } from 'lucide-react';
 
 const STORAGE_KEY = 'reference-app-data';
 // 一覧のチェック（出力する文献の選択）も、再読み込みで消えないように保存する
@@ -63,11 +63,11 @@ function App() {
   // 'reading'（読み仮名をまとめて登録）、'fields'（チェックした文献をまとめて編集）、'ai'（AIで資料から読み取る）
   const [bulkDialog, setBulkDialog] = useState(null);
   const alertTimerRef = useRef(null);
-  const formSectionRef = useRef(null);
   const previewSectionRef = useRef(null);
-  const isFormDirtyRef = useRef(false);
-  // 一覧の「複製」で追加フォームに読み込む文献
-  const [duplicateSource, setDuplicateSource] = useState(null);
+  // 追加の入力画面。initialData は開いたときの内容（空の入力欄、または「複製」した文献の内容）
+  const [addDialog, setAddDialog] = useState(null);
+  // 同じ種類の文献を続けて登録することが多いため、最後に追加した種類で入力画面を開く
+  const lastAddedTypeRef = useRef('japanese-book');
   const [lastBackup, setLastBackup] = useState(readLastBackup);
   // エクスポートと同じ整え方をした内容で比べ、前回のバックアップから変わったかを判定する
   const currentFingerprint = useMemo(() => fingerprintReferences(validateAndCleanData(references).cleaned), [references]);
@@ -148,20 +148,30 @@ function App() {
       updatedAt: new Date().toISOString()
     };
 
-    // 重複チェック（内容ベース）。どの文献と同じなのかを示し、一覧のその行へ移れるようにする
+    // 重複チェック（内容ベース）。入力画面の中に、どの文献と同じなのかを出して、入力内容を残す
+    // （画面の外のお知らせは入力画面の後ろに隠れ、キーボードでも届かないため）
     const duplicate = findDuplicate(references, newReference);
     if (duplicate) {
-      showAlert(`「${duplicate.title || '（タイトルなし）'}」と同じ内容の文献がすでに登録されているため、追加しませんでした`, 'error', {
-        label: '一覧で見る',
-        onClick: () => returnToRow(duplicate.id)
-      });
-      // 追加できなかったことをフォームに伝え、入力内容を残してもらう
-      return false;
+      return `「${duplicate.title || '（タイトルなし）'}」と同じ内容の文献がすでに登録されているため、追加できません。違うところを直すか、キャンセルしてください。`;
     }
 
     setReferences(prev => [...prev, newReference]);
-    showAlert('参考文献を追加しました', 'success');
+    lastAddedTypeRef.current = newReference.type;
+    setAddDialog(null);
+    // 続けて登録するときに一覧の上まで戻らなくてよいよう、お知らせから次の入力画面を開けるようにする
+    showAlert(`「${newReference.title || '（タイトルなし）'}」を追加しました`, 'success', {
+      label: '続けて追加',
+      onClick: () => { openAddDialog(); closeAlert(); }
+    });
+    returnToRow(newReference.id);
     return true;
+  };
+
+  // すでに開いていれば、書きかけを消さないようそのままにする。
+  // お知らせの「続けて追加」から開いたときは、そのボタンが消えるため、閉じたあとは「文献を追加」へ戻す
+  const openAddDialog = () => {
+    document.querySelector('[data-add-reference]')?.focus({ preventScroll: true });
+    setAddDialog(current => current || { initialData: buildEmptyFormData(lastAddedTypeRef.current) });
   };
 
   const updateReference = (id, referenceData) => {
@@ -189,23 +199,14 @@ function App() {
 
   // 似た文献（同じ本の別の巻など）を、元の文献の内容から作り始められるようにする
   const duplicateReference = (reference) => {
-    if (isFormDirtyRef.current
-      && !window.confirm('追加フォームに入力中の内容があります。複製する文献の内容に置き換えますか？')) {
-      return;
-    }
     const { id, createdAt, updatedAt, ...copiedFields } = stripComputedFields(reference);
-    setDuplicateSource(copiedFields);
-    showAlert(`「${reference.title || '（タイトルなし）'}」の内容を追加フォームに入れました。違うところを直して「追加」してください`, 'info');
-    // 追加フォームは一覧から離れた画面上部にあるため、入った内容が見えるところまで移動する
-    requestAnimationFrame(() => {
-      const section = formSectionRef.current;
-      if (!section) return;
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      section.querySelector('.section-title')?.focus({ preventScroll: true });
+    setAddDialog({
+      initialData: copiedFields,
+      subtitle: `「${reference.title || '（タイトルなし）'}」の内容から作っています。違うところを直して「追加」してください`
     });
   };
 
-  // 一覧でチェックした結果の参考文献一覧（画面上部の出力欄）へ移り、見出しから読めるようにする
+  // 画面が狭く出力欄が一覧の下に回ったときに、チェックした結果の参考文献一覧へ移り、見出しから読めるようにする
   const showOutput = () => {
     const section = previewSectionRef.current;
     if (!section) return;
@@ -343,8 +344,6 @@ function App() {
     setAlert(null);
   };
 
-  const handleDirtyChange = useCallback((isDirty) => { isFormDirtyRef.current = isDirty; }, []);
-
   // Toast側のタイマーがAppの再描画のたびにリセットされないよう、関数の同一性を保つ
   const closeToast = useCallback(() => setToast(null), []);
 
@@ -437,13 +436,7 @@ function App() {
     });
   };
 
-  const toggleAllReferences = (checked) => {
-    if (checked) {
-      setCheckedReferences(new Set(references.map(ref => ref.id)));
-    } else {
-      replaceChecksWithUndo(new Set(), 'すべてのチェックを外しました');
-    }
-  };
+  const clearChecks = () => replaceChecksWithUndo(new Set(), 'すべてのチェックを外しました');
 
   const bulkCheckReferences = (ids, label) => {
     replaceChecksWithUndo(new Set(ids), `${label || '選んだ種類'}の文献だけにチェックしました`);
@@ -455,7 +448,7 @@ function App() {
         <div className="header-content">
           <div className="header-main">
             <h1><Library size={28} className="title-icon" />参考文献管理アプリ</h1>
-            <p>音楽領域-卒業論文の参考文献と引用を正しい形式で管理・生成</p>
+            <p>音楽領域の卒業論文の、参考文献一覧と本文中の引用を作ります</p>
             <VersionInfo />
           </div>
           <div className="header-controls">
@@ -469,6 +462,14 @@ function App() {
             <ThemeToggle />
           </div>
         </div>
+        <FileControls
+          onExport={exportToJSON}
+          onImport={importFromJSON}
+          referenceCount={references.length}
+          onCleanup={cleanupData}
+          lastBackup={lastBackup}
+          hasChangesSinceBackup={!lastBackup || lastBackup.fingerprint !== currentFingerprint}
+        />
       </header>
 
       {/* 読み上げ用の通知の場所は常に置いておく（表示と同時に作ると、読み上げられないことがあるため） */}
@@ -497,61 +498,54 @@ function App() {
         </div>
       )}
 
-      <main>
-      <FileControls
-        onExport={exportToJSON}
-        onImport={importFromJSON}
-        referenceCount={references.length}
-        onCleanup={cleanupData}
-        lastBackup={lastBackup}
-        hasChangesSinceBackup={!lastBackup || lastBackup.fingerprint !== currentFingerprint}
-      />
+      {/* 登録した文献の一覧を中心に置き、チェックした結果（提出用の参考文献一覧）をすぐ横に出す。
+          チェックしながら結果を確かめられるよう、出力欄は画面をスクロールしても見える位置に留める */}
+      <main className="workspace">
+        <ReferenceTable
+          references={references}
+          onAdd={openAddDialog}
+          onAiImport={() => setBulkDialog('ai')}
+          onEdit={setSelectedReference}
+          onDuplicate={duplicateReference}
+          recentlyUpdatedId={recentlyUpdatedId}
+          onDelete={deleteReference}
+          onCopy={copyToClipboard}
+          onToggleCheck={toggleReferenceCheck}
+          checkedReferences={checkedReferences}
+          onClearChecks={clearChecks}
+          onBulkCheck={bulkCheckReferences}
+          onOpenReadingBulk={() => setBulkDialog('reading')}
+          onOpenBulkEdit={() => setBulkDialog('fields')}
+          onShowOutput={showOutput}
+        />
 
-      <div className="main-content">
-        <div className="input-section" ref={formSectionRef}>
-          <div className="section-heading-row">
-            <h2 className="section-title" tabIndex={-1}>新しい参考文献を追加</h2>
-            <button type="button" className="btn btn-secondary" onClick={() => setBulkDialog('ai')}>
-              <Sparkles size={16} />AIで資料から読み取る
-            </button>
-          </div>
-          <ReferenceForm
-            onSubmit={addReference}
-            initialData={duplicateSource}
-            onDirtyChange={handleDirtyChange}
-          />
-        </div>
-
-        <div className="preview-section" ref={previewSectionRef}>
+        <aside className="output-pane preview-section" ref={previewSectionRef} aria-labelledby="output-title">
           <PreviewSection
             references={references}
             checkedReferences={checkedReferences}
             onCopy={copyToClipboard}
-            onToggleAll={toggleAllReferences}
-            onBulkCheck={bulkCheckReferences}
           />
-        </div>
-      </div>
-
-      <ReferenceTable
-        references={references}
-        onEdit={setSelectedReference}
-        onDuplicate={duplicateReference}
-        recentlyUpdatedId={recentlyUpdatedId}
-        onDelete={deleteReference}
-        onCopy={copyToClipboard}
-        onToggleCheck={toggleReferenceCheck}
-        checkedReferences={checkedReferences}
-        onOpenReadingBulk={() => setBulkDialog('reading')}
-        onOpenBulkEdit={() => setBulkDialog('fields')}
-        onShowOutput={showOutput}
-      />
-
+        </aside>
       </main>
 
+      {addDialog && (
+        <ReferenceFormModal
+          reference={addDialog.initialData}
+          title="新しい参考文献を追加"
+          subtitle={addDialog.subtitle}
+          submitLabel="追加"
+          discardMessage="入力した内容はまだ追加していません。破棄して閉じますか？"
+          onSubmit={addReference}
+          onClose={() => setAddDialog(null)}
+        />
+      )}
       {selectedReference && (
-        <EditReferenceModal
+        <ReferenceFormModal
           reference={selectedReference}
+          title="参考文献を編集"
+          subtitle={selectedReference.title || '（タイトルなし）'}
+          submitLabel="更新"
+          discardMessage="変更した内容が保存されていません。破棄して閉じますか？"
           onSubmit={(data) => updateReference(selectedReference.id, data)}
           onClose={() => setSelectedReference(null)}
         />

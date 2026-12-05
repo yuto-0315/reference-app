@@ -8,6 +8,7 @@ import ReadingLookup from './ReadingLookup';
 import { fetchBookInfoByISBN, searchCiNiiByTitle, fetchCiNiiArticleDetails } from '../utils/api';
 import { describeApiErrorReason } from '../utils/apiErrors';
 import { findReferenceProblems } from '../utils/validation';
+import { convertReferenceType } from '../utils/typeChange';
 import { Lightbulb } from 'lucide-react';
 
 const createEmptyAuthor = () => ({ lastName: '', firstName: '', reading: '' });
@@ -20,7 +21,7 @@ const todayIsoDate = () => {
 
 // 追加したあとは、同じ種類の文献を続けて登録することが多いため、種類はそのままにして中身だけ空にする。
 // Webサイトの閲覧日は、たいてい登録した日なので今日の日付を入れておく
-const buildEmptyFormData = (type) => {
+export const buildEmptyFormData = (type) => {
   const emptyData = { type };
   getReferenceTypeFields(type).forEach(field => {
     if (field.type === 'authors' || field.type === 'translation-authors') emptyData[field.key] = [createEmptyAuthor()];
@@ -29,10 +30,12 @@ const buildEmptyFormData = (type) => {
   return emptyData;
 };
 
-// initialData：読み込む文献（編集する文献、または複製元）。isEditing：「更新」「キャンセル」を出す編集モードか
-// idPrefix：編集画面と追加フォームが同時に開いても、入力欄のIDが重ならないようにする（ラベルや読み上げが別の欄を指さないように）
+// 入力画面（ReferenceFormModal）の中身。追加・編集・AIで読み取った内容の手直しで共通に使う
+// initialData：読み込む文献（編集する文献、または複製元）
+// idPrefix：入力欄の id の頭に付ける文字。入力画面は同時に1つしか開かないので、どの用途も同じ値でよい
+// onSubmit：確定したときに呼ぶ。追加できなかった理由（二重登録など）を文字で返すと、ボタンの上に表示して入力内容を残す
 // submitLabel：編集モードの確定ボタンの文言（AIで読み取った文献を直すときは、まだ登録していないので「更新」にしない）
-const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onDirtyChange, idPrefix = '', submitLabel = '更新' }) => {
+const ReferenceForm = ({ onSubmit, initialData, onCancel, onDirtyChange, idPrefix = '', submitLabel = '更新' }) => {
   // 初期データの著者フィールド設定を調整
   const getInitialFormData = () => {
     const baseData = {
@@ -72,6 +75,8 @@ const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onD
   useEffect(() => cancelPendingSearches, []);
   // 送信して足りない項目があったかどうか（ボタンの近くに残りの件数を出し、どこを直せばよいかへ案内する）
   const [hasFailedSubmit, setHasFailedSubmit] = useState(false);
+  // 入力内容に問題はないが確定できなかった理由（二重登録など）。入力を直したら消す
+  const [submitError, setSubmitError] = useState('');
   // 読み込んだ直後（または追加・更新直後）の内容。これと違えば「入力途中」とみなす
   const [baselineData, setBaselineData] = useState(formData);
   const [errors, setErrors] = useState({});
@@ -97,6 +102,8 @@ const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onD
   }, [initialData]);
 
   const isDirty = JSON.stringify(formData) !== JSON.stringify(baselineData);
+
+  useEffect(() => { setSubmitError(''); }, [formData]);
 
   // 別の文献の編集に切り替えるとき、書きかけの内容を黙って消さないよう、入力途中かどうかを親に伝える
   useEffect(() => {
@@ -126,38 +133,8 @@ const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onD
 
   const handleTypeChange = (newType) => {
     cancelPendingSearches();
-    const newFields = getReferenceTypeFields(newType);
-    const currentFieldTypes = Object.fromEntries(fields.map(field => [field.key, field.type]));
-
-    // 種類を選び直しても、両方の種類にある項目（書名・出版年など）の入力内容は引き継ぐ
-    // 同じキーでも入力形式が違う項目（訳者名：文字列 / 訳者：著者リスト）は壊れるので引き継がない
-    const carriedOverData = Object.fromEntries(
-      newFields
-        .filter(field => currentFieldTypes[field.key] === field.type && formData[field.key] !== undefined)
-        .map(field => [field.key, formData[field.key]])
-    );
-
-    const newFormData = {
-      type: newType,
-      ...carriedOverData
-    };
+    const newFormData = convertReferenceType(formData, newType);
     if (newType === 'website' && !newFormData.accessDate) newFormData.accessDate = todayIsoDate();
-
-    // 著者フィールドがある場合のみ著者を初期化
-    const hasAuthorsField = newFields.some(field => field.key === 'authors');
-    if (hasAuthorsField && !newFormData.authors?.length) {
-      newFormData.authors = [createEmptyAuthor()];
-    }
-
-    // 翻訳書の場合は原著者と訳者フィールドを初期化
-    if (newType === 'translation') {
-      ['originalAuthors', 'originalAuthorsEnglish', 'translators'].forEach(key => {
-        if (!newFormData[key]?.length) {
-          newFormData[key] = [createEmptyAuthor()];
-        }
-      });
-    }
-
     setFormData(newFormData);
     setErrors({});
   };
@@ -250,8 +227,12 @@ const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onD
       focusFirstError();
       return;
     }
-    // 重複などで追加できなかった場合は、入力内容を消さずに修正できるようにする
-    if (onSubmit(formData) === false) return;
+    // 重複などで追加できなかった場合は、入力内容を消さずに、理由をボタンの近くに出して直せるようにする
+    const result = onSubmit(formData);
+    if (typeof result === 'string') {
+      setSubmitError(result);
+      return;
+    }
     const resetData = buildEmptyFormData(formData.type);
     setFormData(resetData);
     setBaselineData(resetData);
@@ -660,19 +641,14 @@ const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onD
             直す必要のある項目が{remainingErrorCount}件あります。赤い枠の欄を確かめてください。
           </p>
         )}
-        {/* 編集画面ではほかの画面と同じく、右下に「キャンセル」「更新」の順で並べる */}
-        <div className={`button-group${isEditing ? ' form-actions-end' : ''}`}>
-          {isEditing && (
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={onCancel}
-            >
-              キャンセル
-            </button>
-          )}
+        {submitError && <p className="form-error-summary" role="alert">{submitError}</p>}
+        {/* ほかの画面と同じく、右下に「キャンセル」「確定」の順で並べる */}
+        <div className="button-group form-actions-end">
+          <button type="button" className="btn btn-secondary" onClick={onCancel}>
+            キャンセル
+          </button>
           <button type="submit" className="btn btn-primary">
-            {isEditing ? submitLabel : '追加'}
+            {submitLabel}
           </button>
         </div>
       </form>

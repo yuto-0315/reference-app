@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { themes } from '../utils/themes';
 import useDialog from '../hooks/useDialog';
+import SideNav from './SideNav';
 import { Check, Palette, X } from 'lucide-react';
 
 // 画面のどこにどの色が使われるかを、カードの色見本で左から順に示す
@@ -35,9 +36,7 @@ const ThemePickerModal = ({ onClose }) => {
     selectedInput.focus({ preventScroll: true });
   }, []);
 
-  const scrollToGroup = (groupKey) => {
-    document.getElementById(`theme-group-${groupKey}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const navItems = themeGroups.map(group => ({ id: `theme-group-${group.key}`, label: group.name, meta: group.themeKeys.length, marker: group.marker }));
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -54,20 +53,15 @@ const ThemePickerModal = ({ onClose }) => {
           <button type="button" className="modal-close" onClick={onClose} aria-label="閉じる"><X size={20} /></button>
         </div>
 
-        <nav className="theme-group-nav" aria-label="系統へ移動">
-          {themeGroups.map(group => (
-            <button key={group.key} type="button" className="theme-group-link" onClick={() => scrollToGroup(group.key)}>
-              {group.name}
-            </button>
-          ))}
-        </nav>
-
+        {/* 配色が多いため、系統の目次を左に置き、見たい系統へすぐ移れるようにする */}
+        <div className="dialog-columns">
+        <SideNav label="配色の系統" items={navItems} scrollContainerRef={bodyRef} />
         <div className="modal-body" ref={bodyRef}>
           <p className="theme-picker-hint">
             選ぶとすぐに画面に反映されます。色見本は左から {SWATCH_ROLES.map(role => role.label).join('・')} の色です。
           </p>
           {themeGroups.map(group => (
-            <section key={group.key} id={`theme-group-${group.key}`} className="theme-group" aria-labelledby={`theme-group-title-${group.key}`}>
+            <section key={group.key} id={`theme-group-${group.key}`} tabIndex={-1} className="theme-group" aria-labelledby={`theme-group-title-${group.key}`}>
               <h3 id={`theme-group-title-${group.key}`} className="theme-group-title">
                 {group.name}
                 <span className="theme-group-count">{group.themeKeys.length}種類</span>
@@ -94,6 +88,7 @@ const ThemePickerModal = ({ onClose }) => {
               </div>
             </section>
           ))}
+        </div>
         </div>
 
         <div className="modal-footer">

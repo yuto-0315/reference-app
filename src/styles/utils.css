@@ -5,6 +5,7 @@
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
+  /* 入力画面などの後ろに出す。手前に出すと、開いている画面の裏の操作（元に戻すなど）を押せてしまうため */
   z-index: 1500;
   display: flex;
   align-items: flex-start;

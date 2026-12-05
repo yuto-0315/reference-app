@@ -1,5 +1,9 @@
 .format-guide-modal {
-  max-width: 900px;
+  max-width: 1040px;
+}
+
+.format-guide-modal h2:focus {
+  outline: none;
 }
 
 .guide-intro {

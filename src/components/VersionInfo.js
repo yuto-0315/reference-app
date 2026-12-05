@@ -1,21 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import packageInfo from '../../package.json';
 import UpdateGuideModal from './UpdateGuideModal';
+import ChangelogModal, { formatReleaseDate } from './ChangelogModal';
 import { CHANGELOG } from '../utils/changelog';
 import { History } from 'lucide-react';
 
 const STORAGE_KEY = 'referenceApp:lastSeenVersion';
 
 const VersionInfo = () => {
+  // 版が上がったときに自動で開く「アップデートのお知らせ」
   const [showChangelog, setShowChangelog] = useState(false);
+  // 自分で開く、これまでのすべての変更履歴
+  const [showHistory, setShowHistory] = useState(false);
 
   // 更新日は変更履歴の最新版から取り、日付の書き換え忘れを防ぐ
-  // 時刻を付けないとUTCとして解釈され、日本より西のタイムゾーンでは前日になる
-  const updateDate = new Date(`${CHANGELOG[0].date}T00:00:00`).toLocaleDateString('ja-JP', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
+  const updateDate = formatReleaseDate(CHANGELOG[0].date);
 
   useEffect(() => {
     try {
@@ -54,7 +53,7 @@ const VersionInfo = () => {
     <>
       <div className="version-info">
         {/* キーボードでも開けるよう、div ではなく button にする */}
-        <button type="button" className="version-badge" onClick={() => setShowChangelog(true)}>
+        <button type="button" className="version-badge" onClick={() => setShowHistory(true)}>
           <span className="version-label">v{packageInfo.version}</span>
           <span className="update-date">最終更新: {updateDate}</span>
           <span className="changelog-hint"><History size={14} />変更履歴</span>
@@ -65,6 +64,7 @@ const VersionInfo = () => {
         isOpen={showChangelog}
         onClose={handleClose}
       />
+      {showHistory && <ChangelogModal onClose={() => setShowHistory(false)} />}
     </>
   );
 };

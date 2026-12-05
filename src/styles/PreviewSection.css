@@ -1,6 +1,6 @@
 .preview-section {
   background: var(--color-surface);
-  padding: 25px;
+  padding: 20px;
   border-radius: 8px;
   border: 1px solid var(--color-border-primary);
 }
@@ -26,18 +26,73 @@
   gap: 6px;
 }
 
-.main-content {
+/* 一覧（左・広く）と出力欄（右）。1fr だと長いURLなどの中身に合わせて列が広がるため、最小幅を0にする */
+.workspace {
   display: grid;
-  /* 1fr だと長いURLなどの中身に合わせて列が広がり、ページが横にはみ出すため、最小幅を0にする */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 30px;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+  gap: 24px;
+  align-items: start;
   margin-bottom: 30px;
 }
 
-@media (max-width: 768px) {
-  .main-content {
+/* 一覧でチェックしながら結果を確かめられるよう、出力欄はスクロールしても画面の中に留める */
+.output-pane {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 32px);
+  /* 画面の高さが低いときも、コピーのボタンまで届くようにする */
+  overflow-y: auto;
+}
+
+.output-pane .preview-area {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 160px;
+}
+
+/* 出力欄が一覧の下に回る幅では、留めずに普通に並べ、一覧から出力欄へ移るボタンを出す */
+/* .btn（buttons.css）の方が後に読み込まれるため、詳細度を上げて非表示を優先させる */
+.btn.show-output-button {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .workspace {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .output-pane {
+    position: static;
+    max-height: none;
+  }
+
+  .output-pane .preview-area {
+    max-height: 550px;
+  }
+
+  .btn.show-output-button {
+    display: inline-flex;
+  }
+}
+
+.preview-empty {
+  margin: 0;
+  padding: 24px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+  border: 1px dashed var(--color-border-secondary);
+  border-radius: 6px;
+}
+
+.output-order {
+  margin-bottom: 12px;
+}
+
+.preview-copy {
+  align-self: flex-start;
 }
 
 .preview-area {
@@ -59,7 +114,7 @@
 }
 
 .preview-lead {
-  margin: -8px 0 16px;
+  margin: -12px 0 16px;
   font-size: 14px;
   color: var(--color-text-muted);
 }

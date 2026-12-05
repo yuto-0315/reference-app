@@ -1,17 +1,3 @@
-/* --- 「新しい参考文献を追加」の見出しと、AIで読み取るボタン --- */
-.section-heading-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.section-heading-row .section-title {
-  margin-bottom: 0;
-}
-
 /* --- AIで資料から読み取る画面 --- */
 .ai-import-modal {
   max-width: 760px;

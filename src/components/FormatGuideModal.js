@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import useDialog from '../hooks/useDialog';
+import SideNav from './SideNav';
 import { X } from 'lucide-react';
 
 const FormatGuideModal = ({ isOpen, onClose }) => {
   const dialogRef = useDialog(isOpen, onClose);
+  const bodyRef = useRef(null);
 
   if (!isOpen) return null;
 
@@ -93,24 +95,36 @@ const FormatGuideModal = ({ isOpen, onClose }) => {
     }
   };
 
+  // 引用と参考文献一覧の2つに分け、その中の書式とルールへすぐ移れる目次にする
+  const navItems = [
+    { id: 'guide-citation', label: '本文中の引用' },
+    ...Object.entries(citationExamples).map(([key, item]) => ({ id: `guide-citation-${key}`, label: item.title, level: 2 })),
+    { id: 'guide-citation-rules', label: '引用時のルール', level: 2 },
+    { id: 'guide-reference', label: '参考文献一覧' },
+    ...Object.entries(referenceExamples).map(([key, item]) => ({ id: `guide-reference-${key}`, label: item.title, level: 2 })),
+    { id: 'guide-reference-rules', label: '参考文献一覧のルール', level: 2 }
+  ];
+
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div ref={dialogRef} className="modal-content format-guide-modal" role="dialog" aria-modal="true" aria-labelledby="format-guide-title" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 id="format-guide-title">引用・参考文献の書き方ガイド</h2>
+          <h2 id="format-guide-title" tabIndex={-1} data-autofocus>引用・参考文献の書き方ガイド</h2>
           <button type="button" className="modal-close" onClick={onClose} aria-label="閉じる"><X size={20} /></button>
         </div>
         
-        <div className="modal-body">
+        <div className="dialog-columns">
+        <SideNav label="書き方ガイドの目次" items={navItems} scrollContainerRef={bodyRef} />
+        <div className="modal-body" ref={bodyRef}>
           <div className="guide-intro">
-            <p>学術論文における正しい引用形式と参考文献の記載方法をご紹介します。</p>
+            <p>卒業論文で使う、本文中の引用と参考文献一覧の書き方です。</p>
           </div>
 
-          <section className="citation-section">
+          <section className="citation-section" id="guide-citation" tabIndex={-1}>
             <h3>1. 本文中の引用（割注）</h3>
             <div className="format-examples">
               {Object.entries(citationExamples).map(([key, item]) => (
-                <div key={key} className="format-item">
+                <div key={key} className="format-item" id={`guide-citation-${key}`} tabIndex={-1}>
                   <h4 className="format-title">{item.title}</h4>
                   <div className="format-pattern">
                     <strong>形式：</strong> {item.format}
@@ -122,7 +136,7 @@ const FormatGuideModal = ({ isOpen, onClose }) => {
               ))}
             </div>
             
-            <div className="citation-notes">
+            <div className="citation-notes" id="guide-citation-rules" tabIndex={-1}>
               <h4>引用時のルール</h4>
               <ul>
                 <li>著者の姓と発行年の間には全角スペースを入れる</li>
@@ -133,11 +147,11 @@ const FormatGuideModal = ({ isOpen, onClose }) => {
             </div>
           </section>
 
-          <section className="reference-section">
+          <section className="reference-section" id="guide-reference" tabIndex={-1}>
             <h3>2. 参考文献一覧</h3>
             <div className="format-examples">
               {Object.entries(referenceExamples).map(([key, item]) => (
-                <div key={key} className="format-item">
+                <div key={key} className="format-item" id={`guide-reference-${key}`} tabIndex={-1}>
                   <h4 className="format-title">{item.title}</h4>
                   <div className="format-pattern">
                     <strong>形式：</strong> {item.format}
@@ -149,7 +163,7 @@ const FormatGuideModal = ({ isOpen, onClose }) => {
               ))}
             </div>
 
-            <div className="reference-notes">
+            <div className="reference-notes" id="guide-reference-rules" tabIndex={-1}>
               <h4>参考文献一覧のルール</h4>
               <ul>
                 <li>著者の姓のアルファベット順または五十音順で配列</li>
@@ -160,6 +174,7 @@ const FormatGuideModal = ({ isOpen, onClose }) => {
               </ul>
             </div>
           </section>
+        </div>
         </div>
 
         <div className="modal-footer">

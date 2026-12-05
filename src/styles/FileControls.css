@@ -1,9 +1,20 @@
-.file-controls {
-  background: var(--color-surface);
-  padding: 20px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  border: 1px solid var(--color-border-primary);
+/* ヘッダーの下段：ファイルへの保存・読み込みと、バックアップの状態 */
+.file-bar {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-primary);
+}
+
+.file-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.file-bar .btn,
+.file-bar .file-input-label {
+  padding: 8px 14px;
 }
 
 .file-input-label {
@@ -33,11 +44,14 @@
 }
 
 .usage-tips {
-  margin-top: 15px;
-  padding: 12px 15px;
+  margin-top: 12px;
   font-size: 14px;
   color: var(--color-text-onSurface);
-  background-color: var(--color-surfaceHover);
+}
+
+.usage-tips[open] {
+  padding: 12px 15px;
+  background-color: var(--color-surface);
   border: 1px solid var(--color-border-primary);
   border-radius: 6px;
 }
@@ -54,20 +68,20 @@
   line-height: 1.7;
 }
 
+/* ヘッダーの背景色の上でも読めるよう、控えめな灰色ではなく本文の色にする */
 .backup-status {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  margin: -8px 0 16px;
+  margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--color-text-muted);
+  color: var(--color-text-onSurface);
 }
 
 /* 色だけに頼らず、アイコンと文言でも「保存し直してほしい」ことを伝える */
 .backup-status.needs-backup {
-  color: var(--color-text-onSurface);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .backup-status .lucide {
