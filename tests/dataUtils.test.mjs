@@ -65,3 +65,17 @@ test('二重登録の整理：参考文献一覧で同じ行になる文献を�
   const refs = [book('a', 'A'), { ...book('a', 'A'), id: 'a2' }, book('b', 'B')];
   assert.deepEqual(removeContentDuplicates(refs).map(ref => ref.id), ['a', 'b']);
 });
+
+test('翻訳書の訳者（人の一覧）を保存のときに落とさない。日本語書籍の訳者（文字列）はそのまま', () => {
+  const translators = [{ lastName: '戸口', firstName: '幸策', reading: '' }];
+  assert.deepEqual(sanitizeReference({ id: '1', type: 'translation', translators }).translators, translators);
+  assert.equal(sanitizeReference({ id: '2', type: 'japanese-book', translators: '戸口幸策' }).translators, '戸口幸策');
+});
+
+test('取り込み：訳者が消えた翻訳書は、以前に保存したファイルから訳者を取り戻す', () => {
+  const saved = { id: 't', type: 'translation', title: 'T', translators: [{ lastName: '戸口', firstName: '幸策', reading: '' }], updatedAt: '2024-01-01T00:00:00Z' };
+  const { translators, ...lost } = saved;
+  const plan = planImport([lost], [saved], sequentialIds());
+  assert.equal(plan.updated, 1);
+  assert.deepEqual(plan.next[0].translators, translators);
+});

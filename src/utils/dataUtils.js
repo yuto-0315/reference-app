@@ -3,6 +3,8 @@ import { formatReference, migrateReferenceData, REFERENCE_TYPES } from './format
 
 const PERSON_LIST_KEYS = ['authors', 'originalAuthors', 'originalAuthorsEnglish'];
 const PERSON_FIELDS = ['lastName', 'firstName', 'reading'];
+// 訳者は、翻訳書では人の一覧、日本語書籍などでは文字列で持つ。一覧のときだけ人の一覧としてそろえる
+const isPersonList = (key, value) => PERSON_LIST_KEYS.includes(key) || (key === 'translators' && Array.isArray(value));
 
 // 手で編集したJSONなどで、著者が文字列だったり項目がオブジェクトだったりしても画面が落ちないよう、
 // 画面が想定する形（著者は姓・名・読みの文字列を持つオブジェクトの配列、その他は文字か数）にそろえる
@@ -19,7 +21,7 @@ export const sanitizeReference = (reference) => {
   if (!reference || typeof reference !== 'object' || Array.isArray(reference)) return null;
   const sanitized = {};
   Object.entries(reference).forEach(([key, value]) => {
-    if (PERSON_LIST_KEYS.includes(key)) {
+    if (isPersonList(key, value)) {
       sanitized[key] = (Array.isArray(value) ? value : [value]).map(toPerson).filter(Boolean);
     } else if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
       sanitized[key] = value;
@@ -226,6 +228,16 @@ export const removeContentDuplicates = (references) => {
 
 const timeOf = (reference) => Date.parse(reference.updatedAt || reference.createdAt || '') || 0;
 
+const hasNamedPerson = (people) => Array.isArray(people) && people.some(person => person.lastName || person.firstName);
+
+// v2.10.0 では保存のたびに翻訳書の訳者が消えていた（更新日時は変わらない）。
+// 以前に保存したファイルを読み込めば、訳者だけ取り戻せるようにする
+const restoresLostTranslators = (existing, imported) =>
+  existing.type === 'translation' &&
+  timeOf(imported) === timeOf(existing) &&
+  !hasNamedPerson(existing.translators) &&
+  hasNamedPerson(imported.translators);
+
 /**
  * JSONから取り込む内容を決める。
  * - 同じIDの文献は、取り込むほうが新しく更新されていれば置き換える（別のPCで直した内容を持ち帰れるように）
@@ -249,7 +261,7 @@ export const planImport = (existingReferences, importedData, createId) => {
   cleaned.forEach(ref => {
     const existingIndex = result.next.findIndex(existing => existing.id === ref.id);
     if (existingIndex !== -1) {
-      if (timeOf(ref) > timeOf(result.next[existingIndex])) {
+      if (timeOf(ref) > timeOf(result.next[existingIndex]) || restoresLostTranslators(result.next[existingIndex], ref)) {
         result.next[existingIndex] = ref;
         result.updated += 1;
       } else {
