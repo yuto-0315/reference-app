@@ -8,6 +8,7 @@ import ThemeToggle from './components/ThemeToggle';
 import ReadingBulkModal from './components/ReadingBulkModal';
 import EditReferenceModal from './components/EditReferenceModal';
 import BulkEditModal from './components/BulkEditModal';
+import AiImportModal from './components/AiImportModal';
 import { applyReadings, applyFieldValue } from './utils/bulkEdit';
 import { PALETTE_SOURCE } from './utils/themes';
 import { readLastBackup, saveLastBackup, fingerprintReferences } from './utils/backupStatus';
@@ -18,7 +19,7 @@ import {
   loadFromStorage, readStoredReferences, saveToStorage, findDuplicate, validateAndCleanData, stripComputedFields,
   planImport, createUndo, removeContentDuplicates, CORRUPT_BACKUP_SUFFIX
 } from './utils/dataUtils';
-import { BookOpenText, Library, X } from 'lucide-react';
+import { BookOpenText, Library, Sparkles, X } from 'lucide-react';
 
 const STORAGE_KEY = 'reference-app-data';
 // 一覧のチェック（出力する文献の選択）も、再読み込みで消えないように保存する
@@ -59,7 +60,7 @@ function App() {
   const [toast, setToast] = useState(null);
   const [showFormatGuide, setShowFormatGuide] = useState(false);
   const [checkedReferences, setCheckedReferences] = useState(readCheckedIds);
-  // 'reading'（読み仮名をまとめて登録）か 'fields'（チェックした文献をまとめて編集）
+  // 'reading'（読み仮名をまとめて登録）、'fields'（チェックした文献をまとめて編集）、'ai'（AIで資料から読み取る）
   const [bulkDialog, setBulkDialog] = useState(null);
   const alertTimerRef = useRef(null);
   const formSectionRef = useRef(null);
@@ -400,6 +401,14 @@ function App() {
     replaceReferencesWithUndo(nextReferences, `${changedCount}件の文献の「${field.label}」を「${value}」にしました`);
   };
 
+  // AIで読み取って確認画面で選んだ文献を、追加フォームと同じく新しいIDを振って追加する
+  const registerAiReferences = (newReferences) => {
+    const now = new Date().toISOString();
+    const added = newReferences.map(ref => ({ ...stripComputedFields(ref), id: uuidv4(), createdAt: now, updatedAt: now }));
+    replaceReferencesWithUndo([...references, ...added], `AIで読み取った${added.length}件の文献を追加しました`, '追加する前に戻しました');
+    returnToRow(added[0].id);
+  };
+
   // チェック状態の管理
   const toggleReferenceCheck = (referenceId) => {
     setCheckedReferences(prev => {
@@ -500,7 +509,12 @@ function App() {
 
       <div className="main-content">
         <div className="input-section" ref={formSectionRef}>
-          <h2 className="section-title" tabIndex={-1}>新しい参考文献を追加</h2>
+          <div className="section-heading-row">
+            <h2 className="section-title" tabIndex={-1}>新しい参考文献を追加</h2>
+            <button type="button" className="btn btn-secondary" onClick={() => setBulkDialog('ai')}>
+              <Sparkles size={16} />AIで資料から読み取る
+            </button>
+          </div>
           <ReferenceForm
             onSubmit={addReference}
             initialData={duplicateSource}
@@ -544,6 +558,9 @@ function App() {
       )}
       {bulkDialog === 'reading' && (
         <ReadingBulkModal references={references} onSave={saveBulkReadings} onClose={() => setBulkDialog(null)} />
+      )}
+      {bulkDialog === 'ai' && (
+        <AiImportModal references={references} onRegister={registerAiReferences} onClose={() => setBulkDialog(null)} />
       )}
       {bulkDialog === 'fields' && (
         <BulkEditModal

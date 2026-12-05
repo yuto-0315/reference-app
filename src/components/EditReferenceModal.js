@@ -5,7 +5,7 @@ import ReferenceForm from './ReferenceForm';
 
 // 一覧の「編集」を押した場所の上に開き、何を編集しているかが一目で分かるようにする。
 // 閉じれば一覧の同じ位置に戻るので、画面上部の追加フォームとの行き来がいらない
-const EditReferenceModal = ({ reference, onSubmit, onClose }) => {
+const EditReferenceModal = ({ reference, onSubmit, onClose, title = '参考文献を編集', submitLabel }) => {
   const isDirtyRef = useRef(false);
   const headingRef = useRef(null);
 
@@ -33,7 +33,7 @@ const EditReferenceModal = ({ reference, onSubmit, onClose }) => {
       >
         <div className="modal-header">
           <div className="edit-modal-heading">
-            <h2 id="edit-modal-title" ref={headingRef} tabIndex={-1} data-autofocus>参考文献を編集</h2>
+            <h2 id="edit-modal-title" ref={headingRef} tabIndex={-1} data-autofocus>{title}</h2>
             <p className="edit-modal-target">{reference.title || '（タイトルなし）'}</p>
           </div>
           <button type="button" className="modal-close" onClick={requestClose} aria-label="閉じる"><X size={20} /></button>
@@ -46,6 +46,7 @@ const EditReferenceModal = ({ reference, onSubmit, onClose }) => {
             idPrefix="edit-"
             onCancel={requestClose}
             onDirtyChange={handleDirtyChange}
+            submitLabel={submitLabel}
           />
         </div>
       </div>

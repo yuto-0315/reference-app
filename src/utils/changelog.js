@@ -1,6 +1,16 @@
 // アプリケーションの変更履歴
 export const CHANGELOG = [
   {
+    version: '2.11.0',
+    date: '2026-12-05',
+    changes: [
+      {
+        type: 'feature',
+        description: '「AIで資料から読み取る」を追加。指示文をコピーしてChatGPT・Gemini・ClaudeなどのAIチャットに資料（PDF・画像）と一緒に送り、返ってきた答えを貼り付けると登録できます。登録する前に参考文献一覧の形で確かめて、違うところは直せます'
+      }
+    ]
+  },
+  {
     version: '2.10.1',
     date: '2026-12-05',
     changes: [
