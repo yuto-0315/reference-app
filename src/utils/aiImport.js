@@ -70,9 +70,13 @@ const parseJson = (jsonText) => {
 
 const toPersonName = (person) => (typeof person === 'string' ? person : `${person?.lastName || ''}${person?.firstName || ''}`);
 
-// 種類の項目に合う値だけを残す。文字列の欄に人名の配列が来たときは「・」でつなぐ
+// 種類の項目に合う値だけを残す。文字列の欄に人名の配列が来たときは「・」でつなぐ。
+// 人名の欄に文字列が来たときは捨てずに1人分として残し、確認画面で姓と名に分けてもらう
 const toFieldValue = (field, value) => {
-  if (PEOPLE_FIELD_TYPES.includes(field.type)) return Array.isArray(value) ? value : undefined;
+  if (PEOPLE_FIELD_TYPES.includes(field.type)) {
+    if (Array.isArray(value)) return value;
+    return typeof value === 'string' && value.trim() ? [value.trim()] : undefined;
+  }
   if (Array.isArray(value)) return value.map(toPersonName).filter(Boolean).join('・');
   if (field.type === 'number' && typeof value === 'string' && /^\s*\d{4}\s*$/.test(value)) return Number(value);
   if (typeof value === 'number') return field.type === 'number' ? value : String(value);
