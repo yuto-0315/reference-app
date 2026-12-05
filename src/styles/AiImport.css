@@ -1,0 +1,238 @@
+/* --- 「新しい参考文献を追加」の見出しと、AIで読み取るボタン --- */
+.section-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.section-heading-row .section-title {
+  margin-bottom: 0;
+}
+
+/* --- AIで資料から読み取る画面 --- */
+.ai-import-modal {
+  max-width: 760px;
+}
+
+.ai-import-modal h2:focus,
+.ai-review-title:focus {
+  outline: none;
+}
+
+.ai-steps {
+  margin: 0;
+  padding-left: 1.5em;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.ai-step::marker {
+  font-weight: 600;
+  color: var(--color-text-onSurface);
+}
+
+.ai-step h3,
+.ai-review-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-onSurface);
+}
+
+.ai-step p,
+.ai-review-lead {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.ai-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-copy-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-onSurface);
+}
+
+.ai-prompt-details {
+  margin-top: 12px;
+}
+
+.ai-prompt-details summary {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.ai-prompt-text,
+.ai-reply-text {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-onSurface);
+  background: var(--color-surface);
+  resize: vertical;
+}
+
+.ai-prompt-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.ai-prompt-text:focus,
+.ai-reply-text:focus {
+  outline: none;
+  border-color: var(--color-text-primary);
+  box-shadow: 0 0 0 2px var(--color-text-primary);
+}
+
+.ai-reply-text.error {
+  border-color: var(--color-text-danger);
+  box-shadow: 0 0 0 1px var(--color-text-danger);
+}
+
+.ai-step .ai-caution,
+.ai-review-notice,
+.ai-review-problem,
+.ai-review-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ai-step .ai-caution {
+  margin: 12px 0 0;
+}
+
+.ai-caution .lucide,
+.ai-review-notice .lucide,
+.ai-review-problem .lucide,
+.ai-review-note .lucide {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* --- 読み取った内容の確認 --- */
+.ai-review-notice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-warningHover);
+  border-left-width: 4px;
+  border-radius: 4px;
+  color: var(--color-text-onSurface);
+}
+
+.ai-review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-review-item {
+  padding: 16px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+/* 登録しない文献は、文字は読めるまま背景で区別する（色だけでなく「登録しません」の文字でも示す） */
+.ai-review-item.is-skipped {
+  background: var(--color-surfaceHover);
+}
+
+.ai-review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-review-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-onSurface);
+  cursor: pointer;
+}
+
+.ai-review-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.ai-review-status {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-danger);
+}
+
+.ai-review-type {
+  padding: 2px 8px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 4px;
+}
+
+.ai-review-edit {
+  margin-left: auto;
+}
+
+.ai-review-text {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--color-text-onSurface);
+  overflow-wrap: anywhere;
+}
+
+.ai-review-problem {
+  margin: 8px 0 0;
+  color: var(--color-text-danger);
+}
+
+.ai-review-note {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+}
+
+.ai-review-footer {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* 「戻る」は左、確定は右（左が戻る・右が進む） */
+.ai-review-footer .ai-back {
+  margin-right: auto;
+}
+
+.ai-review-summary {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}

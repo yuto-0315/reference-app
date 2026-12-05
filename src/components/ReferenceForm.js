@@ -7,6 +7,7 @@ import SearchResultsModal from './SearchResultsModal';
 import ReadingLookup from './ReadingLookup';
 import { fetchBookInfoByISBN, searchCiNiiByTitle, fetchCiNiiArticleDetails } from '../utils/api';
 import { describeApiErrorReason } from '../utils/apiErrors';
+import { findReferenceProblems } from '../utils/validation';
 import { Lightbulb } from 'lucide-react';
 
 const createEmptyAuthor = () => ({ lastName: '', firstName: '', reading: '' });
@@ -28,16 +29,10 @@ const buildEmptyFormData = (type) => {
   return emptyData;
 };
 
-const YEAR_FIELD_KEYS = ['year', 'originalYear', 'releaseYear', 'recordingYear'];
-// 出版予定の本も登録できるよう、来年までは受け付ける
-const isValidYear = (value) => /^\d{4}$/.test(String(value).trim()) && Number(value) >= 1000 && Number(value) <= new Date().getFullYear() + 1;
-
-// 空白だけの入力も未入力として扱う
-const isBlank = (value) => value === undefined || value === null || String(value).trim() === '';
-
 // initialData：読み込む文献（編集する文献、または複製元）。isEditing：「更新」「キャンセル」を出す編集モードか
 // idPrefix：編集画面と追加フォームが同時に開いても、入力欄のIDが重ならないようにする（ラベルや読み上げが別の欄を指さないように）
-const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onDirtyChange, idPrefix = '' }) => {
+// submitLabel：編集モードの確定ボタンの文言（AIで読み取った文献を直すときは、まだ登録していないので「更新」にしない）
+const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onDirtyChange, idPrefix = '', submitLabel = '更新' }) => {
   // 初期データの著者フィールド設定を調整
   const getInitialFormData = () => {
     const baseData = {
@@ -230,55 +225,7 @@ const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onD
   };
 
   const validateForm = () => {
-    const newErrors = {};
-
-    // 著者・原著者・訳者の一覧を検証する。書誌情報の取り込みなどで1人もいなくなった場合も未入力として扱う
-    const validatePeople = (fieldName, listLabel, messagePrefix) => {
-      const people = formData[fieldName];
-      if (!Array.isArray(people) || people.length === 0) {
-        newErrors[fieldName] = `${listLabel}を1人以上入力してください`;
-        return;
-      }
-      people.forEach((person, index) => {
-        if (isBlank(person.lastName)) {
-          newErrors[`${fieldName}.${index}.lastName`] = `${messagePrefix}姓は必須項目です`;
-        }
-        if (isBlank(person.firstName)) {
-          // 以前の形式のデータ（訳者など）は氏名がまとめて姓の欄に入っているため、分け方を案内する
-          newErrors[`${fieldName}.${index}.firstName`] = isBlank(person.lastName)
-            ? `${messagePrefix}名は必須項目です`
-            : `${messagePrefix}名は必須項目です。姓の欄に氏名がまとめて入っている場合は、姓と名に分けて入力してください`;
-        }
-      });
-    };
-
-    // 著者フィールドがある文献タイプの場合のみ著者の検証を行う
-    const authorsField = fields.find(field => field.key === 'authors');
-    if (authorsField) {
-      validatePeople('authors', authorsField.label, '');
-    }
-    // 翻訳書の場合は原著者と訳者の検証を行う
-    if (formData.type === 'translation') {
-      validatePeople('originalAuthors', '原著者（日本語表記）', '原著者（日本語）の');
-      validatePeople('originalAuthorsEnglish', '原著者（原語表記）', '原著者（原語）の');
-      validatePeople('translators', '訳者', '訳者の');
-    }
-    // Webサイトの場合は「出版年」「ページ」不要なのでバリデーション不要
-    // その他のフィールドの検証
-    fields.forEach(field => {
-      if (field.type === 'authors' || field.type === 'translation-authors') return; // 上で処理済み
-      if (formData.type === 'website' && (field.key === 'year' || field.key === 'pages')) return;
-      const value = formData[field.key];
-      if (field.required && isBlank(value)) {
-        newErrors[field.key] = `${field.label}は必須項目です`;
-      }
-      if (field.type === 'url' && !isBlank(value) && !/^https?:\/\/.+/.test(String(value))) {
-        newErrors[field.key] = '有効なURLを入力してください（http://またはhttps://で始まる）';
-      }
-      if (YEAR_FIELD_KEYS.includes(field.key) && !isBlank(value) && !isValidYear(value)) {
-        newErrors[field.key] = `${field.label}は西暦4桁で入力してください（例：2020）`;
-      }
-    });
+    const newErrors = findReferenceProblems(formData);
     setErrors(newErrors);
     const isValid = Object.values(newErrors).filter(Boolean).length === 0;
     setHasFailedSubmit(!isValid);
@@ -725,7 +672,7 @@ const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onD
             </button>
           )}
           <button type="submit" className="btn btn-primary">
-            {isEditing ? '更新' : '追加'}
+            {isEditing ? submitLabel : '追加'}
           </button>
         </div>
       </form>
