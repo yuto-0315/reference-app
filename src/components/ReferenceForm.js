@@ -8,6 +8,7 @@ import ReadingLookup from './ReadingLookup';
 import { fetchBookInfoByISBN, searchCiNiiByTitle, fetchCiNiiArticleDetails } from '../utils/api';
 import { describeApiErrorReason } from '../utils/apiErrors';
 import { findReferenceProblems } from '../utils/validation';
+import { convertReferenceType } from '../utils/typeChange';
 import { Lightbulb } from 'lucide-react';
 
 const createEmptyAuthor = () => ({ lastName: '', firstName: '', reading: '' });
@@ -126,38 +127,8 @@ const ReferenceForm = ({ onSubmit, initialData, isEditing = false, onCancel, onD
 
   const handleTypeChange = (newType) => {
     cancelPendingSearches();
-    const newFields = getReferenceTypeFields(newType);
-    const currentFieldTypes = Object.fromEntries(fields.map(field => [field.key, field.type]));
-
-    // 種類を選び直しても、両方の種類にある項目（書名・出版年など）の入力内容は引き継ぐ
-    // 同じキーでも入力形式が違う項目（訳者名：文字列 / 訳者：著者リスト）は壊れるので引き継がない
-    const carriedOverData = Object.fromEntries(
-      newFields
-        .filter(field => currentFieldTypes[field.key] === field.type && formData[field.key] !== undefined)
-        .map(field => [field.key, formData[field.key]])
-    );
-
-    const newFormData = {
-      type: newType,
-      ...carriedOverData
-    };
+    const newFormData = convertReferenceType(formData, newType);
     if (newType === 'website' && !newFormData.accessDate) newFormData.accessDate = todayIsoDate();
-
-    // 著者フィールドがある場合のみ著者を初期化
-    const hasAuthorsField = newFields.some(field => field.key === 'authors');
-    if (hasAuthorsField && !newFormData.authors?.length) {
-      newFormData.authors = [createEmptyAuthor()];
-    }
-
-    // 翻訳書の場合は原著者と訳者フィールドを初期化
-    if (newType === 'translation') {
-      ['originalAuthors', 'originalAuthorsEnglish', 'translators'].forEach(key => {
-        if (!newFormData[key]?.length) {
-          newFormData[key] = [createEmptyAuthor()];
-        }
-      });
-    }
-
     setFormData(newFormData);
     setErrors({});
   };
