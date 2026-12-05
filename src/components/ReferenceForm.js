@@ -20,7 +20,7 @@ const todayIsoDate = () => {
 
 // 追加したあとは、同じ種類の文献を続けて登録することが多いため、種類はそのままにして中身だけ空にする。
 // Webサイトの閲覧日は、たいてい登録した日なので今日の日付を入れておく
-const buildEmptyFormData = (type) => {
+export const buildEmptyFormData = (type) => {
   const emptyData = { type };
   getReferenceTypeFields(type).forEach(field => {
     if (field.type === 'authors' || field.type === 'translation-authors') emptyData[field.key] = [createEmptyAuthor()];

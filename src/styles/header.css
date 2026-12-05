@@ -1,5 +1,5 @@
 .header {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
   padding: 20px;
   background: var(--color-secondary);
   color: var(--color-text-onSurface);
@@ -14,8 +14,6 @@
   gap: 16px;
   justify-content: space-between;
   align-items: center;
-  max-width: 1200px;
-  margin: 0 auto;
 }
 
 .header-main {

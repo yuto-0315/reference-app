@@ -5,7 +5,8 @@
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 1500;
+  /* 入力画面を開いたまま出るお知らせ（二重登録で追加できなかったなど）も見えるよう、画面より手前に出す */
+  z-index: 2500;
   display: flex;
   align-items: flex-start;
   gap: 12px;

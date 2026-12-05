@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Copy, Info, Pencil, TriangleAlert, X } from 'lucide-react';
 import useDialog from '../hooks/useDialog';
-import EditReferenceModal from './EditReferenceModal';
+import ReferenceFormModal from './ReferenceFormModal';
 import { buildAiPrompt, readAiReply, PASTE_FIELD_LABEL } from '../utils/aiImport';
 import { findReferenceProblems } from '../utils/validation';
 import { findDuplicate } from '../utils/dataUtils';
@@ -130,21 +130,21 @@ const AiImportModal = ({ references, onRegister, onClose }) => {
             <div className="modal-body">
               <ol className="ai-steps">
                 <li className="ai-step">
-                  <h3>指示文をコピーして、資料と一緒にAIに送る</h3>
+                  <h3>指示文と資料をAIチャットに送る</h3>
                   <p>
-                    ChatGPT・Gemini・Claude などのAIチャットに指示文を貼り付け、資料（論文のPDF、本の表紙や奥付の写真、参考文献リストの画像など）を添えて送ってください。
+                    ChatGPT・Gemini・Claude などに指示文を貼り付け、論文のPDFや本の奥付の写真などを添えて送ります。
                   </p>
                   <div className="ai-copy-row">
-                    <button type="button" className="btn btn-primary" onClick={copyPrompt}>
+                    <button type="button" className="btn btn-secondary" onClick={copyPrompt}>
                       <Copy size={16} />指示文をコピー
                     </button>
                     <span className="ai-copy-feedback" role="status">
-                      {copyState === 'copied' && <><Check size={16} />コピーしました。AIチャットに貼り付けてください</>}
+                      {copyState === 'copied' && <><Check size={16} />コピーしました</>}
                       {copyState === 'failed' && 'コピーできませんでした。下の指示文を選んでコピーしてください'}
                     </span>
                   </div>
                   <details className="ai-prompt-details" ref={promptDetailsRef}>
-                    <summary>指示文の中身を見る</summary>
+                    <summary>指示文を見る</summary>
                     <textarea
                       className="ai-prompt-text"
                       value={prompt}
@@ -155,7 +155,7 @@ const AiImportModal = ({ references, onRegister, onClose }) => {
                     />
                   </details>
                   <p className="ai-caution">
-                    <Info size={16} />資料はAIのサービスに送られます。大学の決まりやサービスの利用規約を確かめてから使ってください。
+                    <Info size={16} />資料はAIのサービスに送られます。大学の決まりや利用規約を確かめてから使ってください。
                   </p>
                 </li>
 
@@ -163,7 +163,7 @@ const AiImportModal = ({ references, onRegister, onClose }) => {
                   <h3>
                     <label htmlFor="ai-reply">AIの返答を貼り付ける</label>
                   </h3>
-                  <p id="ai-reply-hint">返答のコードブロックをコピーして貼り付けます。返答全体を貼り付けてもかまいません。</p>
+                  <p id="ai-reply-hint">返答のコードブロックを貼り付けます。返答全体でもかまいません。</p>
                   <textarea
                     id="ai-reply"
                     ref={replyFieldRef}
@@ -189,14 +189,14 @@ const AiImportModal = ({ references, onRegister, onClose }) => {
           <>
             <div className="modal-body">
               <h3 className="ai-review-title" ref={reviewHeadingRef} tabIndex={-1}>
-                {reviewed.length}件読み取りました。資料と見比べてください
+                {reviewed.length}件を読み取りました
               </h3>
               <p className="ai-review-lead">
-                AIは読み間違えることがあります。下は登録したときの参考文献一覧の形です。違うところは「直す」で直してください。
+                参考文献一覧に出る形で表示しています。読み間違いがないか資料と見比べ、違うところは「直す」で直してください。
               </p>
               {invalidCount > 0 && (
                 <p className="ai-review-notice">
-                  <TriangleAlert size={16} />文献の種類が分からないデータ{invalidCount}件は読み取れませんでした。必要なら「新しい参考文献を追加」から入力してください。
+                  <TriangleAlert size={16} />文献の種類が分からず、{invalidCount}件を読み取れませんでした。必要なら「文献を追加」から入力してください。
                 </p>
               )}
               <ul className="ai-review-list">
@@ -232,7 +232,7 @@ const AiImportModal = ({ references, onRegister, onClose }) => {
                       <p className="ai-review-text">{item.outputText}</p>
                       {item.problemFields && (
                         <p className="ai-review-problem">
-                          <TriangleAlert size={16} />「{item.problemFields}」が足りないか、形が違います。「直す」で入力すると登録できます
+                          <TriangleAlert size={16} />「{item.problemFields}」が足りないか、形が違います
                         </p>
                       )}
                       {item.registered && (
@@ -246,7 +246,7 @@ const AiImportModal = ({ references, onRegister, onClose }) => {
                         </p>
                       )}
                       {item.note && (
-                        <p className="ai-review-note"><Info size={16} />AIからのメモ：{item.note}</p>
+                        <p className="ai-review-note"><Info size={16} />メモ：{item.note}</p>
                       )}
                     </li>
                   );
@@ -258,7 +258,7 @@ const AiImportModal = ({ references, onRegister, onClose }) => {
                 <ArrowLeft size={16} />貼り付け直す
               </button>
               {blockedCount > 0 && (
-                <span className="ai-review-summary">{blockedCount}件は登録しません（理由は各文献の下にあります）</span>
+                <span className="ai-review-summary">{blockedCount}件は登録しません</span>
               )}
               <button type="button" className="btn btn-secondary" onClick={requestClose}>キャンセル</button>
               <button
@@ -277,10 +277,12 @@ const AiImportModal = ({ references, onRegister, onClose }) => {
       {editingCandidate && (
         // 背景のクリックで、下にある読み取りの画面まで閉じないようにする
         <div onClick={(e) => e.stopPropagation()}>
-          <EditReferenceModal
+          <ReferenceFormModal
             reference={editingCandidate.reference}
             title="読み取った内容を直す"
+            subtitle={editingCandidate.reference.title || '（タイトルなし）'}
             submitLabel="この内容にする"
+            discardMessage="直した内容が反映されていません。破棄して閉じますか？"
             onSubmit={saveEdit}
             onClose={() => setEditingKey(null)}
           />

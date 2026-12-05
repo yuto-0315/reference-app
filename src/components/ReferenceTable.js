@@ -1,9 +1,9 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import CitationPopover from './CitationPopover';
 import { toDoiHref, toSafeHref } from '../utils/safeUrl';
-import { formatCitation, formatReference, migrateReferenceData, addYearSuffixes, getSortReading, getPublicationYear, buildSortReadingLookup } from '../utils/formatters';
+import { formatCitation, formatReference, migrateReferenceData, addYearSuffixes, getSortReading, getPublicationYear, buildSortReadingLookup, REFERENCE_TYPES } from '../utils/formatters';
 import { collectReadingGroups } from '../utils/bulkEdit';
-import { ArrowDown, ArrowUp, ArrowUpDown, ArrowUpToLine, BookText, CopyPlus, ExternalLink, Languages, ListChecks, Pencil, Quote, TriangleAlert, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpDown, BookText, CopyPlus, ExternalLink, Languages, ListChecks, Pencil, Plus, Quote, ScanText, TriangleAlert, Trash2 } from 'lucide-react';
 
 // 著者・団体・作曲者の名前と読み、書誌情報をまとめた検索対象テキスト
 const titleOf = (ref) => ref.title || '（タイトルなし）';
@@ -41,7 +41,10 @@ const isReadingMissing = (migratedRef) => {
   return false;
 };
 
-const ReferenceTable = ({ references, onEdit, onDelete, onCopy, onToggleCheck, checkedReferences, onOpenReadingBulk, onOpenBulkEdit, onDuplicate, recentlyUpdatedId, onShowOutput }) => {
+const ReferenceTable = ({
+  references, onAdd, onAiImport, onEdit, onDelete, onCopy, onToggleCheck, checkedReferences, onClearChecks, onBulkCheck,
+  onOpenReadingBulk, onOpenBulkEdit, onDuplicate, recentlyUpdatedId, onShowOutput
+}) => {
   // 削除した文献のチェックが残っていても数えない
   const checkedCount = references.filter(ref => checkedReferences.has(ref.id)).length;
   const missingReadingNameCount = useMemo(() => collectReadingGroups(references).filter(group => group.isMissing).length, [references]);
@@ -49,6 +52,24 @@ const ReferenceTable = ({ references, onEdit, onDelete, onCopy, onToggleCheck, c
   const [showOnlyMissingReading, setShowOnlyMissingReading] = useState(false);
   const [sortBy, setSortBy] = useState('year'); // 'year', 'reading', 'title'
   const [sortOrder, setSortOrder] = useState('asc'); // 'asc', 'desc'
+  const [bulkSelectType, setBulkSelectType] = useState('');
+
+  // 登録されている文献の種類だけを「この種類だけ選ぶ」の候補にする。
+  // 選んでいた種類の文献がすべて削除されたら未選択に戻す（押すと全部のチェックが外れてしまうため）
+  const typeCounts = useMemo(() => {
+    const counts = new Map();
+    references.forEach(ref => {
+      const type = migrateReferenceData(ref).type;
+      counts.set(type, (counts.get(type) || 0) + 1);
+    });
+    return counts;
+  }, [references]);
+  const availableTypes = Object.keys(REFERENCE_TYPES).filter(type => typeCounts.has(type));
+  const effectiveBulkSelectType = availableTypes.includes(bulkSelectType) ? bulkSelectType : '';
+  const selectOnlyType = () => {
+    const ids = references.filter(ref => migrateReferenceData(ref).type === effectiveBulkSelectType).map(ref => ref.id);
+    onBulkCheck(ids, REFERENCE_TYPES[effectiveBulkSelectType]);
+  };
 
   // 同一著者・同一年の文献にアルファベットサフィックスを付与
   // 検索で絞り込んだ一覧ではなく全件で計算しないと、検索するたびにa,b,cが変わってしまう
@@ -169,81 +190,123 @@ const ReferenceTable = ({ references, onEdit, onDelete, onCopy, onToggleCheck, c
 
   return (
     <section className="reference-table-container" aria-labelledby="reference-table-title">
-      <h2 className="section-title" id="reference-table-title">登録した参考文献</h2>
-      <div className="table-controls">
-        <div className="search-container">
-          <input
-            type="search"
-            placeholder="著者名・タイトル・年などで検索（空白で区切ると、すべてを含む文献）"
-            aria-label="参考文献を検索"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape' && searchTerm) {
-                e.stopPropagation();
-                setSearchTerm('');
-              }
-            }}
-            className="search-input"
-          />
-        </div>
-
-        {/* 出力欄の並べ替えと同じ順に並べ、どちらでも同じ位置に同じボタンがあるようにする */}
-        <div className="sort-controls" role="group" aria-label="一覧の並べ替え">
-          <span className="sort-label" aria-hidden="true">並べ替え:</span>
-          {[['reading', '著者名'], ['year', '発行年'], ['title', 'タイトル']].map(([field, label]) => (
-            <button
-              key={field}
-              type="button"
-              className={`sort-btn ${sortBy === field ? 'active' : ''}`}
-              aria-pressed={sortBy === field}
-              onClick={() => handleSort(field)}
-            >
-              {label}{getSortIcon(field)}
-            </button>
-          ))}
+      {/* 文献を増やす2つの方法（入力して追加・AIで読み取る）を、一覧の見出しの横にまとめる */}
+      <div className="list-heading-row">
+        <h2 className="section-title" id="reference-table-title">
+          登録した参考文献<span className="list-heading-count">{references.length}件</span>
+        </h2>
+        <div className="list-heading-actions">
+          <button type="button" className="btn btn-secondary" onClick={onAiImport}>
+            <ScanText size={16} />AIで資料から読み取る
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onAdd}>
+            <Plus size={16} />文献を追加
+          </button>
         </div>
       </div>
 
-      <div className="table-info">
-        <span className="table-filter">
-          全 {references.length} 件中 {filteredAndSortedReferences.length} 件を表示
-          <label className="table-filter-toggle">
-            <input
-              type="checkbox"
-              checked={showOnlyMissingReading}
-              onChange={(e) => setShowOnlyMissingReading(e.target.checked)}
-            />
-            読み仮名が未登録の文献だけ表示
-          </label>
-        </span>
-        <div className="bulk-actions">
-          <button type="button" className="btn btn-secondary btn-small" onClick={onOpenReadingBulk} disabled={references.length === 0}>
-            <Languages size={14} />読み仮名をまとめて登録
-            {missingReadingNameCount > 0 && <span className="count-badge">未登録の名前 {missingReadingNameCount}</span>}
-          </button>
-          {/* 「何をまとめて変えるか」より先に「どれを」を選んでもらう（チェックしてから押す） */}
-          <button
-            type="button"
-            className="btn btn-secondary btn-small"
-            onClick={onOpenBulkEdit}
-            disabled={checkedCount === 0}
-            aria-describedby={checkedCount === 0 ? 'bulk-edit-hint' : undefined}
-          >
-            <ListChecks size={14} />チェックした文献をまとめて編集（{checkedCount}件）
-          </button>
-          {checkedCount === 0 && (
-            <span id="bulk-edit-hint" className="bulk-actions-hint">左端のチェックで文献を選ぶと使えます</span>
-          )}
-          {/* チェックした結果（参考文献一覧）は画面の上の出力欄に出るため、そこへすぐ移れるようにする */}
-          {checkedCount > 0 && onShowOutput && (
-            <button type="button" className="btn btn-secondary btn-small" onClick={onShowOutput}>
-              <ArrowUpToLine size={14} />出力欄で{checkedCount}件の参考文献一覧を見る
-            </button>
-          )}
-        </div>
-      </div>
+      {references.length > 0 && (
+        <>
+          <div className="table-controls">
+            <div className="search-container">
+              <input
+                type="search"
+                placeholder="著者名・タイトル・年などで検索"
+                title="空白で区切ると、すべての語を含む文献を探します"
+                aria-label="参考文献を検索"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && searchTerm) {
+                    e.stopPropagation();
+                    setSearchTerm('');
+                  }
+                }}
+                className="search-input"
+              />
+            </div>
 
+            <div className="sort-controls" role="group" aria-labelledby="list-sort-label">
+              <span className="sort-label" id="list-sort-label">並べ替え</span>
+              {[['reading', '著者名'], ['year', '発行年'], ['title', 'タイトル']].map(([field, label]) => (
+                <button
+                  key={field}
+                  type="button"
+                  className={`sort-btn ${sortBy === field ? 'active' : ''}`}
+                  aria-pressed={sortBy === field}
+                  onClick={() => handleSort(field)}
+                >
+                  {label}{getSortIcon(field)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="table-info">
+            <span className="table-filter">
+              {isFiltered ? `${references.length}件中${filteredAndSortedReferences.length}件を表示` : `${references.length}件すべてを表示`}
+              <label className="table-filter-toggle">
+                <input
+                  type="checkbox"
+                  checked={showOnlyMissingReading}
+                  onChange={(e) => setShowOnlyMissingReading(e.target.checked)}
+                />
+                読み仮名が未登録の文献だけ表示
+              </label>
+            </span>
+            <button type="button" className="btn btn-secondary btn-small" onClick={onOpenReadingBulk}>
+              <Languages size={14} />読み仮名をまとめて登録
+              {missingReadingNameCount > 0 && <span className="count-badge">未登録の名前 {missingReadingNameCount}</span>}
+            </button>
+          </div>
+
+          {/* チェック（＝参考文献一覧に出す文献）にかかわる操作を、チェックする表のすぐ上にまとめる */}
+          <div className="selection-bar" role="group" aria-label="チェックした文献の操作">
+            <span className="selection-count" aria-live="polite">
+              {checkedCount > 0 ? `${checkedCount}件をチェック中` : 'チェックした文献はありません'}
+            </span>
+            {/* 選んだ瞬間に反映すると、矢印キーで候補を移るたびにチェックが変わってしまうため、ボタンで確定する */}
+            <span className="type-select-group">
+              <select
+                className="type-select"
+                aria-label="チェックする文献の種類"
+                value={effectiveBulkSelectType}
+                onChange={(e) => setBulkSelectType(e.target.value)}
+              >
+                <option value="">種類を選ぶ…</option>
+                {availableTypes.map(type => (
+                  <option key={type} value={type}>{REFERENCE_TYPES[type]}（{typeCounts.get(type)}件）</option>
+                ))}
+              </select>
+              <button type="button" className="btn btn-small btn-secondary" onClick={selectOnlyType} disabled={!effectiveBulkSelectType}>
+                この種類だけチェック
+              </button>
+            </span>
+            {checkedCount > 0 && (
+              <>
+                <button type="button" className="btn btn-small btn-secondary" onClick={onClearChecks}>
+                  チェックをすべて外す
+                </button>
+                {/* 「何をまとめて変えるか」より先に「どれを」を選んでもらう（チェックしてから押す） */}
+                <button type="button" className="btn btn-small btn-secondary" onClick={onOpenBulkEdit}>
+                  <ListChecks size={14} />チェックした{checkedCount}件をまとめて編集
+                </button>
+                {/* 画面が狭く出力欄が一覧の下に回ったときだけ表示する（広い画面では出力欄がすぐ横にある） */}
+                <button type="button" className="btn btn-small btn-secondary show-output-button" onClick={onShowOutput}>
+                  <ArrowDownToLine size={14} />参考文献一覧の出力を見る
+                </button>
+              </>
+            )}
+          </div>
+        </>
+      )}
+
+      {references.length === 0 ? (
+        <div className="empty-table">
+          <p className="empty-table-title">まだ参考文献がありません</p>
+          <p>「文献を追加」から入力するか、「AIで資料から読み取る」で論文のPDFや本の写真から登録できます。以前に保存したファイルがあれば、上の「ファイルから読み込む」で戻せます。</p>
+        </div>
+      ) : (
       <div className="table-wrapper">
         <table className="reference-table">
           <thead>
@@ -268,9 +331,7 @@ const ReferenceTable = ({ references, onEdit, onDelete, onCopy, onToggleCheck, c
               <th>著者</th>
               <th>タイトル</th>
               <th>発行年</th>
-              <th>出版社・雑誌</th>
-              <th>リンク</th>
-              <th>操作</th>
+              <th><span className="visually-hidden">操作</span></th>
             </tr>
           </thead>
           <tbody>
@@ -366,8 +427,25 @@ const ReferenceTable = ({ references, onEdit, onDelete, onCopy, onToggleCheck, c
                         </div>
                       )}
                     </td>
+                    {/* 出版社・雑誌名とリンクは書名の補足なので、別の列にせず書名の下に控えめに出す */}
                     <td className="title-cell">
                       <div className="title-text">{ref.title}</div>
+                      {(ref.publisher || ref.journalName || getExternalLink(ref)) && (
+                        <div className="title-meta">
+                          {(ref.publisher || ref.journalName) && <span>{ref.publisher || ref.journalName}</span>}
+                          {getExternalLink(ref) && (
+                            <a
+                              href={getExternalLink(ref)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="external-link"
+                              aria-label={toDoiHref(ref.doi) ? `「${titleOf(ref)}」のDOI ${ref.doi} を新しいタブで開く` : `「${titleOf(ref)}」のリンクを新しいタブで開く`}
+                            >
+                              <ExternalLink size={14} />{toDoiHref(ref.doi) ? 'DOI' : 'リンク'}
+                            </a>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="year-cell">
                       {(() => {
@@ -388,25 +466,6 @@ const ReferenceTable = ({ references, onEdit, onDelete, onCopy, onToggleCheck, c
                         }
                         return yearDisplay;
                       })()}
-                    </td>
-                    <td className="publisher-cell">
-                      {ref.publisher || ref.journalName || '-'}
-                    </td>
-                    <td className="link-cell">
-                      {getExternalLink(ref) ? (
-                        <a
-                          href={getExternalLink(ref)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="external-link"
-                          title={toDoiHref(ref.doi) ? `DOI: ${ref.doi}` : 'リンクを開く'}
-                          aria-label={toDoiHref(ref.doi) ? `「${titleOf(ref)}」のDOI ${ref.doi} を新しいタブで開く` : `「${titleOf(ref)}」のリンクを新しいタブで開く`}
-                        >
-                          <ExternalLink size={16} className="icon-alone" />
-                        </a>
-                      ) : (
-                        <span className="no-link">-</span>
-                      )}
                     </td>
                     <td className="actions-cell">
                       {citationTargetId === ref.id && (
@@ -451,8 +510,8 @@ const ReferenceTable = ({ references, onEdit, onDelete, onCopy, onToggleCheck, c
                           <button
                             onClick={() => onDuplicate(migratedRef)}
                             className="btn btn-sm btn-secondary btn-icon"
-                            title="複製（この文献の内容を追加フォームに入れて、似た文献を追加する）"
-                            aria-label={`「${titleOf(ref)}」を複製して追加フォームに入れる`}
+                            title="複製（この文献の内容から、似た文献を追加する）"
+                            aria-label={`「${titleOf(ref)}」を複製して、似た文献を追加する`}
                           >
                             <CopyPlus size={16} className="icon-alone" />
                           </button>
@@ -476,13 +535,13 @@ const ReferenceTable = ({ references, onEdit, onDelete, onCopy, onToggleCheck, c
         </table>
       </div>
 
-      {filteredAndSortedReferences.length === 0 && (
+      )}
+
+      {references.length > 0 && filteredAndSortedReferences.length === 0 && (
         <div className="empty-table">
-          {showOnlyMissingReading && references.length > 0
+          {showOnlyMissingReading
             ? '読み仮名が未登録の文献はありません（検索語を入れている場合は、その中に未登録がありません）。'
-            : searchTerm
-            ? `「${searchTerm}」に一致する参考文献はありません。著者名・タイトル・出版社・発行年などで探せます。`
-            : '参考文献がまだありません。上の「新しい参考文献を追加」フォームから登録してください。'}
+            : `「${searchTerm}」に一致する参考文献はありません。著者名・タイトル・出版社・発行年などで探せます。`}
         </div>
       )}
     </section>

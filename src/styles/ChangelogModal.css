@@ -1,29 +1,4 @@
-/* ChangelogModal specific styles */
-.changelog-modal {
-  max-width: 700px;
-}
-
-.changelog-version {
-  margin-bottom: 24px;
-  padding: 16px;
-  border: 1px solid var(--color-border-primary);
-  border-radius: 8px;
-  background: var(--color-surface);
-}
-
-.changelog-version-title {
-  margin: 0 0 8px 0;
-  color: var(--color-text-primary);
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-.changelog-version-date {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-  margin-bottom: 12px;
-}
-
+/* --- アップデートのお知らせ（最新版の変更点） --- */
 .changelog-changes {
   list-style: none;
   padding: 0;
@@ -45,6 +20,62 @@
   left: 0;
 }
 
-.change-item{
+/* --- 変更履歴（これまでのすべての版） --- */
+.changelog-modal {
+  max-width: 920px;
+}
+
+.changelog-modal h2:focus {
+  outline: none;
+}
+
+.changelog-release + .changelog-release {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border-primary);
+}
+
+.changelog-release-heading {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-text-onSurface);
+}
+
+/* 版数は日付の補足なので、等幅の小さな札にして日付と見分ける */
+.changelog-version-chip {
+  padding: 2px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background: var(--color-surfaceHover);
+  border-radius: 999px;
+}
+
+.changelog-group + .changelog-group {
+  margin-top: 12px;
+}
+
+.changelog-group-label {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.changelog-list {
+  margin: 0;
+  padding-left: 1.4em;
+  color: var(--color-text-onSurface);
+  line-height: 1.7;
+}
+
+.changelog-list li + li {
+  margin-top: 4px;
 }

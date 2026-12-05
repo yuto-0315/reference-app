@@ -355,17 +355,18 @@ export const PALETTE_SOURCE = {
   url: 'https://shikisai101.com/color-scheme/colors/4/'
 };
 
+// marker：テーマ選びの目次で、系統名の左に出す色の目印
 const PALETTE_GROUPS = [
-  { key: 'red', name: '赤・ピンク系' },
-  { key: 'orange', name: 'オレンジ系' },
-  { key: 'brown', name: '茶系' },
-  { key: 'beige', name: 'ベージュ系' },
-  { key: 'yellow', name: '黄色系' },
-  { key: 'green', name: '緑系' },
-  { key: 'cyan', name: '水色・青緑系' },
-  { key: 'blue', name: '青系' },
-  { key: 'purple', name: '紫系' },
-  { key: 'gray', name: 'グレー系' }
+  { key: 'red', name: '赤・ピンク系', marker: '#D9486F' },
+  { key: 'orange', name: 'オレンジ系', marker: '#EB7D2E' },
+  { key: 'brown', name: '茶系', marker: '#8A5A3B' },
+  { key: 'beige', name: 'ベージュ系', marker: '#D6BF97' },
+  { key: 'yellow', name: '黄色系', marker: '#E8C33A' },
+  { key: 'green', name: '緑系', marker: '#4A9A5A' },
+  { key: 'cyan', name: '水色・青緑系', marker: '#35A8B5' },
+  { key: 'blue', name: '青系', marker: '#3A64C8' },
+  { key: 'purple', name: '紫系', marker: '#7D58B0' },
+  { key: 'gray', name: 'グレー系', marker: '#8C8C8C' }
 ];
 
 const PALETTES = [
@@ -676,10 +677,12 @@ export const themes = { ...baseThemes, ...paletteThemes };
 
 // テーマ選択の「系統 → 配色」の2段のドロップダウンに使う
 export const THEME_GROUPS = [
-  { key: 'basic', name: '基本', themeKeys: Object.keys(baseThemes) },
+  // 基本は色の違うテーマの集まりなので、いくつかの色を並べた目印にする
+  { key: 'basic', name: '基本', marker: 'linear-gradient(#6366F1, #EC4899, #F59E0B, #10B981)', themeKeys: Object.keys(baseThemes) },
   ...PALETTE_GROUPS.map(group => ({
     key: group.key,
     name: group.name,
+    marker: group.marker,
     themeKeys: PALETTES.filter(palette => palette.group === group.key).map(paletteThemeKey)
   }))
 ];

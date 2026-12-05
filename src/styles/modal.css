@@ -110,3 +110,117 @@
   color: var(--color-text-onSurface);
   cursor: pointer;
 }
+
+/* --- 左に目次を置く画面（テーマ選び・書き方ガイド・変更履歴） --- */
+.dialog-columns {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.dialog-columns .modal-body {
+  min-height: 0;
+}
+
+.side-nav {
+  overflow-y: auto;
+  padding: 16px 8px;
+  border-right: 1px solid var(--color-border-primary);
+}
+
+.side-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.side-nav a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text-onSurface);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.side-nav a:hover {
+  background: var(--color-surfaceHover);
+}
+
+/* いま読んでいる項目。背景だけでなく太字と左の線でも示す */
+.side-nav a[aria-current] {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  background: var(--color-surfaceHover);
+  box-shadow: inset 3px 0 0 var(--color-text-primary);
+}
+
+.side-nav .is-nested a {
+  padding-left: 24px;
+  font-size: 13px;
+}
+
+.side-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 系統の色の目印（縦の帯）。枠線を付けて、背景に近い色（ベージュ・グレー）でも形が見えるようにする */
+.side-nav-marker {
+  flex-shrink: 0;
+  width: 6px;
+  height: 18px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.side-nav-meta {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+/* 目次から移った先の見出しには、枠を付けない（移ったことは目次の表示で分かる） */
+.dialog-columns [tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* 狭い画面では、目次を上に横並びにして、本文の幅を確保する */
+@media (max-width: 720px) {
+  .dialog-columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .side-nav {
+    padding: 8px 16px;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border-primary);
+  }
+
+  .side-nav ul {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+
+  .side-nav li {
+    flex-shrink: 0;
+  }
+
+  .side-nav .is-nested a {
+    padding-left: 12px;
+  }
+
+  .side-nav a[aria-current] {
+    box-shadow: inset 0 -3px 0 var(--color-text-primary);
+  }
+}
