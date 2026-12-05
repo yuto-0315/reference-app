@@ -58,3 +58,10 @@ test('JSONがない・文献がないときは、次にすることが分かる�
   assert.match(readAiReply('すみません、読み取れませんでした').error, /JSONが見つかりません/);
   assert.match(readAiReply('```json\n[]\n```').error, /登録できる文献が見つかりません/);
 });
+
+test('人名の欄に文字列で返ってきても捨てず、姓と名に分けるよう案内する', () => {
+  const { candidates } = readAiReply('[{"type":"japanese-book","authors":"山田太郎","title":"T","publisher":"P","year":2020}]');
+  const { reference } = candidates[0];
+  assert.deepEqual(reference.authors, [{ lastName: '山田太郎', firstName: '', reading: '' }]);
+  assert.match(findReferenceProblems(reference)['authors.0.firstName'], /姓と名に分けて/);
+});
