@@ -165,7 +165,8 @@ const ReferenceTable = ({
     onDelete(id);
     requestAnimationFrame(() => {
       const target = neighbor && document.querySelector(`[data-delete-for="${neighbor.id}"]`);
-      (target || document.querySelector('.search-input'))?.focus();
+      // 最後の1件を消すと一覧も検索欄もなくなるので、次の操作になる「文献を追加」へ移す
+      (target || document.querySelector('.search-input') || document.querySelector('[data-add-reference]'))?.focus();
     });
   };
 
@@ -199,7 +200,7 @@ const ReferenceTable = ({
           <button type="button" className="btn btn-secondary" onClick={onAiImport}>
             <ScanText size={16} />AIで資料から読み取る
           </button>
-          <button type="button" className="btn btn-primary" onClick={onAdd}>
+          <button type="button" className="btn btn-primary" onClick={onAdd} data-add-reference>
             <Plus size={16} />文献を追加
           </button>
         </div>
@@ -284,7 +285,15 @@ const ReferenceTable = ({
             </span>
             {checkedCount > 0 && (
               <>
-                <button type="button" className="btn btn-small btn-secondary" onClick={onClearChecks}>
+                <button
+                  type="button"
+                  className="btn btn-small btn-secondary"
+                  onClick={() => {
+                    onClearChecks();
+                    // 押したボタンは消えるので、同じ並びの種類の選択へフォーカスを移す
+                    requestAnimationFrame(() => document.querySelector('.type-select')?.focus());
+                  }}
+                >
                   チェックをすべて外す
                 </button>
                 {/* 「何をまとめて変えるか」より先に「どれを」を選んでもらう（チェックしてから押す） */}

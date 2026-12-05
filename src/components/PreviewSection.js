@@ -102,7 +102,7 @@ const PreviewSection = ({ references, checkedReferences, onCopy }) => {
             )}
           </ul>
         )}
-        <div className="preview-area" tabIndex={0} aria-label="提出用の参考文献一覧">
+        <div className="preview-area" tabIndex={0} role="region" aria-label="提出用の参考文献一覧">
           {referenceListText}
         </div>
         <button

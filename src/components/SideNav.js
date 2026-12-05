@@ -83,7 +83,8 @@ const SideNav = ({ label, items, scrollContainerRef }) => {
                 {item.marker && <span className="side-nav-marker" style={{ background: item.marker }} aria-hidden="true" />}
                 {item.label}
               </span>
-              {item.meta && <span className="side-nav-meta">{item.meta}</span>}
+              {/* 読み上げで名前と補足が続いて聞こえないよう、区切りを入れる */}
+              {item.meta && <span className="side-nav-meta"><span className="visually-hidden">、</span>{item.meta}</span>}
             </a>
           </li>
         ))}

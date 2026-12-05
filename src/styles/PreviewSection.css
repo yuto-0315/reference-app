@@ -42,6 +42,8 @@
   display: flex;
   flex-direction: column;
   max-height: calc(100vh - 32px);
+  /* 画面の高さが低いときも、コピーのボタンまで届くようにする */
+  overflow-y: auto;
 }
 
 .output-pane .preview-area {

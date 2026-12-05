@@ -148,16 +148,11 @@ function App() {
       updatedAt: new Date().toISOString()
     };
 
-    // 重複チェック（内容ベース）。どの文献と同じなのかを示し、一覧のその行へ移れるようにする
+    // 重複チェック（内容ベース）。入力画面の中に、どの文献と同じなのかを出して、入力内容を残す
+    // （画面の外のお知らせは入力画面の後ろに隠れ、キーボードでも届かないため）
     const duplicate = findDuplicate(references, newReference);
     if (duplicate) {
-      showAlert(`「${duplicate.title || '（タイトルなし）'}」と同じ内容の文献がすでに登録されているため、追加しませんでした`, 'error', {
-        label: '一覧で見る',
-        // 同じ内容の文献なので、入力画面は閉じてよい
-        onClick: () => { setAddDialog(null); returnToRow(duplicate.id); }
-      });
-      // 追加できなかったことをフォームに伝え、入力内容を残してもらう
-      return false;
+      return `「${duplicate.title || '（タイトルなし）'}」と同じ内容の文献がすでに登録されているため、追加できません。違うところを直すか、キャンセルしてください。`;
     }
 
     setReferences(prev => [...prev, newReference]);
@@ -166,13 +161,18 @@ function App() {
     // 続けて登録するときに一覧の上まで戻らなくてよいよう、お知らせから次の入力画面を開けるようにする
     showAlert(`「${newReference.title || '（タイトルなし）'}」を追加しました`, 'success', {
       label: '続けて追加',
-      onClick: () => { closeAlert(); openAddDialog(); }
+      onClick: () => { openAddDialog(); closeAlert(); }
     });
     returnToRow(newReference.id);
     return true;
   };
 
-  const openAddDialog = () => setAddDialog({ initialData: buildEmptyFormData(lastAddedTypeRef.current) });
+  // すでに開いていれば、書きかけを消さないようそのままにする。
+  // お知らせの「続けて追加」から開いたときは、そのボタンが消えるため、閉じたあとは「文献を追加」へ戻す
+  const openAddDialog = () => {
+    document.querySelector('[data-add-reference]')?.focus({ preventScroll: true });
+    setAddDialog(current => current || { initialData: buildEmptyFormData(lastAddedTypeRef.current) });
+  };
 
   const updateReference = (id, referenceData) => {
     // 統合ではなく置き換える。編集中に種類を変えたとき、前の種類の項目（著者・ページなど）が

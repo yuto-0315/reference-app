@@ -42,7 +42,6 @@ const ReferenceFormModal = ({ reference, onSubmit, onClose, title, subtitle, sub
           <ReferenceForm
             onSubmit={onSubmit}
             initialData={reference}
-            isEditing
             idPrefix="edit-"
             onCancel={requestClose}
             onDirtyChange={handleDirtyChange}

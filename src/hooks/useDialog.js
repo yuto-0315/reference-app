@@ -37,8 +37,11 @@ const useDialog = (isOpen, onClose) => {
     initialTarget.focus({ preventScroll: initialTarget === dialog });
 
     const handleKeyDown = (event) => {
-      if (!isTopmostDialog(dialog)) return;
+      // 重ねて開いた画面は、どれも document で Esc を待っている。手前の画面が閉じた直後に
+      // 下の画面が「いちばん手前」になって一緒に閉じないよう、処理済みの Esc は無視する
+      if (event.defaultPrevented || !isTopmostDialog(dialog)) return;
       if (event.key === 'Escape') {
+        event.preventDefault();
         event.stopPropagation();
         onCloseRef.current?.();
         return;

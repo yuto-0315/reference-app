@@ -344,8 +344,3 @@
   white-space: nowrap;
 }
 
-/* まとめて編集が押せない理由を、ボタンの横に文字で示す */
-.bulk-actions-hint {
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
