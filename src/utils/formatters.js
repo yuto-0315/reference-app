@@ -771,6 +771,9 @@ const formatScoreForeign = (ref) => {
   return `${endWithPeriod(composer)} ${title}${collection}.${editorText} ${catalogNumber}. ${publisherLocation}: ${publisher}, ${displayYear}`;
 };
 
+// 閲覧日の書式（2020年2月11日）。toLocaleDateString は呼ぶたびに書式を作り直して遅いため、1つを使い回す
+const ACCESS_DATE_FORMAT = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
+
 const formatWebsite = (ref) => {
   const { organization, title, url, accessDate, yearSuffix } = ref;
   // "YYYY-MM-DD" を new Date() に渡すとUTCとして解釈され、日本より西のタイムゾーンでは前日になるため、ローカル日付として組み立てる
@@ -778,11 +781,7 @@ const formatWebsite = (ref) => {
   const accessDateObj = isoDateMatch
     ? new Date(Number(isoDateMatch[1]), Number(isoDateMatch[2]) - 1, Number(isoDateMatch[3]))
     : new Date(accessDate);
-  const formattedDate = accessDate ? accessDateObj.toLocaleDateString('ja-JP', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  }) : '';
+  const formattedDate = accessDate && !Number.isNaN(accessDateObj.getTime()) ? ACCESS_DATE_FORMAT.format(accessDateObj) : '';
   // 日付として読めない閲覧日（手で編集したJSONなど）は「Invalid Date」と出さず、入力のまま出す
   const accessDateText = accessDate && Number.isNaN(accessDateObj.getTime()) ? toText(accessDate) : formattedDate;
   // アルファベットサフィックスがあれば末尾に付加

@@ -139,6 +139,9 @@ export const validateAndCleanData = (references) => {
  * @param {Object} newReference - 新しい参考文献
  * @returns {boolean} 既に存在する場合はtrue
  */
+// 同じ文献かどうかを比べるための文字列（参考文献一覧に出る1行）
+const toComparableText = (ref) => formatReference(migrateReferenceData(stripComputedFields(ref)));
+
 export const findDuplicate = (references, newReference) => {
   if (!Array.isArray(references) || !newReference) {
     return null;
@@ -146,7 +149,6 @@ export const findDuplicate = (references, newReference) => {
 
   // 内容ベースのチェック：参考文献一覧に出力される文字列が同じなら同じ文献とみなす
   // （別のIDで登録された同じ文献も見つけられるように）
-  const toComparableText = (ref) => formatReference(migrateReferenceData(stripComputedFields(ref)));
   const newReferenceText = toComparableText(newReference);
 
   return references.find(ref =>
@@ -263,13 +265,36 @@ export const planImport = (existingReferences, importedData, createId) => {
     idsInFile.add(uniqueId);
     return { ...ref, id: uniqueId };
   });
+  // 整える処理は、日時のない文献に今の日時を入れる。ファイルに日時がなかった文献は、
+  // 「いちばん古い」とみなさないと、手元で直した新しい内容をファイルの古い内容で置き換えてしまう
+  const idsWithTime = new Set(withUniqueIds
+    .filter(ref => ref && typeof ref === 'object' && (ref.updatedAt || ref.createdAt))
+    .map(ref => ref.id));
+  const importedTimeOf = (ref) => (idsWithTime.has(ref.id) ? timeOf(ref) : 0);
   const { cleaned, stats } = validateAndCleanData(withUniqueIds);
   result.invalid = stats.invalidDataRemoved;
 
+  // 文献ごとに一覧の文字列を作り直すと、件数が多いと読み込みが止まったように遅くなるため、
+  // 一覧に出る文字列を数えておき、置き換え・追加のたびに数え直す
+  const textCounts = new Map();
+  const countText = (text, delta) => {
+    const count = (textCounts.get(text) || 0) + delta;
+    if (count > 0) textCounts.set(text, count);
+    else textCounts.delete(text);
+  };
+  const indexById = new Map();
+  result.next.forEach((ref, index) => {
+    countText(toComparableText(ref), 1);
+    indexById.set(ref.id, index);
+  });
+
   cleaned.forEach(ref => {
-    const existingIndex = result.next.findIndex(existing => existing.id === ref.id);
-    if (existingIndex !== -1) {
-      if (timeOf(ref) > timeOf(result.next[existingIndex]) || restoresLostTranslators(result.next[existingIndex], ref)) {
+    const existingIndex = indexById.get(ref.id);
+    if (existingIndex !== undefined) {
+      const existing = result.next[existingIndex];
+      if (importedTimeOf(ref) > timeOf(existing) || restoresLostTranslators(existing, ref)) {
+        countText(toComparableText(existing), -1);
+        countText(toComparableText(ref), 1);
         result.next[existingIndex] = ref;
         result.updated += 1;
       } else {
@@ -277,10 +302,13 @@ export const planImport = (existingReferences, importedData, createId) => {
       }
       return;
     }
-    if (isDuplicate(result.next, ref)) {
+    const text = toComparableText(ref);
+    if (textCounts.has(text)) {
       result.duplicates += 1;
       return;
     }
+    countText(text, 1);
+    indexById.set(ref.id, result.next.length);
     result.next.push({ ...ref, importedAt: new Date().toISOString() });
     result.added += 1;
   });

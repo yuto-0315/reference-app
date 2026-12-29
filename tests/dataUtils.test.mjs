@@ -85,3 +85,23 @@ test('取り込み：IDの作り方が同じ値しか返さなくても、止ま
   assert.deepEqual(plan.next.map(ref => ref.title), ['A', 'B', 'C']);
   assert.equal(new Set(plan.next.map(ref => ref.id)).size, 3);
 });
+
+test('取り込み：ファイルに日時がない文献は、手元で直した内容を置き換えない', () => {
+  const edited = book('a', 'A（手元で直した）', '2025-06-01T00:00:00Z');
+  const { updatedAt, createdAt, ...withoutTime } = book('a', 'A（古い）');
+  const plan = planImport([edited], [withoutTime], sequentialIds());
+  assert.equal(plan.unchanged, 1);
+  assert.equal(plan.next[0].title, 'A（手元で直した）');
+});
+
+test('取り込み：2000件の一覧に500件を読み込んでも、すぐ終わる', () => {
+  const existing = Array.from({ length: 2000 }, (_, i) => book(`e${i}`, `既存${i}`));
+  const imported = Array.from({ length: 500 }, (_, i) => ({ ...book(`n${i}`, `新規${i}`) }));
+  imported.push({ ...book('dup', '既存7') });
+  const started = performance.now();
+  const plan = planImport(existing, imported, sequentialIds());
+  const elapsedMs = performance.now() - started;
+  assert.equal(plan.added, 500);
+  assert.equal(plan.duplicates, 1);
+  assert.ok(elapsedMs < 3000, `${Math.round(elapsedMs)}ms`);
+});
