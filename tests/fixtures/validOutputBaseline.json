@@ -1,0 +1,1691 @@
+{
+  "sampleFile": [
+    {
+      "id": "ada72c8a-07d2-49aa-a169-884282fc56bd",
+      "reference": "岡本千佳「不登校児童生徒の課題克服における音楽の作用 : 適応指導教室における音楽活動の事例分析をもとに」東京芸術大学音楽教育学研究会編『音楽教育研究ジャーナル』第47号、2017年、15〜28頁。",
+      "citation": "(岡本　2017:５)",
+      "referenceWithSuffix": "岡本千佳「不登校児童生徒の課題克服における音楽の作用 : 適応指導教室における音楽活動の事例分析をもとに」東京芸術大学音楽教育学研究会編『音楽教育研究ジャーナル』第47号、2017年、15〜28頁。",
+      "citationWithSuffix": "(岡本　2017)",
+      "sortReading": "おかもとちか",
+      "readingMissing": false,
+      "suffixGroup": "岡本_2017",
+      "sanitized": {
+        "id": "ada72c8a-07d2-49aa-a169-884282fc56bd",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "岡本",
+            "firstName": "千佳",
+            "reading": "おかもとちか"
+          }
+        ],
+        "title": "不登校児童生徒の課題克服における音楽の作用 : 適応指導教室における音楽活動の事例分析をもとに",
+        "editorialOrganization": "東京芸術大学音楽教育学研究会",
+        "journalName": "音楽教育研究ジャーナル",
+        "issue": "47",
+        "year": 2017,
+        "pages": "15~28",
+        "createdAt": "2025-06-28T06:54:19.388Z",
+        "updatedAt": "2025-06-28T06:54:19.392Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "dfb27f5f-cec0-4b2c-a361-0a2a5959b44c",
+      "reference": "京都市教育委員会『令和７年度 洛風・洛友中学校（昼間部）転入学について』、2024年。",
+      "citation": "(京都市教育委員会　2024:５)",
+      "referenceWithSuffix": "京都市教育委員会『令和７年度 洛風・洛友中学校（昼間部）転入学について』、2024年a。",
+      "citationWithSuffix": "(京都市教育委員会　2024a)",
+      "sortReading": "京都市教育委員会",
+      "readingMissing": true,
+      "suffixGroup": "京都市教育委員会_2024",
+      "sanitized": {
+        "id": "dfb27f5f-cec0-4b2c-a361-0a2a5959b44c",
+        "type": "organization-book",
+        "organization": "京都市教育委員会",
+        "title": "令和７年度 洛風・洛友中学校（昼間部）転入学について",
+        "year": 2024,
+        "createdAt": "2025-06-28T06:57:02.768Z",
+        "updatedAt": "2025-06-28T06:57:02.769Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "e3b67981-17c9-468c-ae1f-bf34ee793b20",
+      "reference": "笹野恵理子ほか『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』東信堂、2024年a。",
+      "citation": "(笹野ほか　2024a:５)",
+      "referenceWithSuffix": "笹野恵理子ほか『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』東信堂、2024年a。",
+      "citationWithSuffix": "(笹野ほか　2024a)",
+      "sortReading": "ささのえりこ",
+      "readingMissing": false,
+      "suffixGroup": "笹野_2024",
+      "sanitized": {
+        "id": "e3b67981-17c9-468c-ae1f-bf34ee793b20",
+        "type": "japanese-book",
+        "authors": [
+          {
+            "lastName": "笹野",
+            "firstName": "恵理子",
+            "reading": "ささのえりこ"
+          },
+          {
+            "lastName": "杉田",
+            "firstName": "政夫",
+            "reading": "すぎたまさお"
+          },
+          {
+            "lastName": "西島",
+            "firstName": "千尋",
+            "reading": "にしじまちひろ"
+          },
+          {
+            "lastName": "多賀",
+            "firstName": "秀紀",
+            "reading": "たがひでき"
+          },
+          {
+            "lastName": "樫下",
+            "firstName": "達也",
+            "reading": "かししたたつや"
+          },
+          {
+            "lastName": "山本",
+            "firstName": "耕平",
+            "reading": "やまもとこうへい"
+          },
+          {
+            "lastName": "菅",
+            "firstName": "道子",
+            "reading": "かんみちこ"
+          }
+        ],
+        "title": "学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー",
+        "publisher": "東信堂",
+        "year": 2024,
+        "editors": "笹野恵理子",
+        "createdAt": "2025-06-28T07:03:39.093Z",
+        "updatedAt": "2025-11-04T08:29:45.086Z",
+        "yearSuffix": "a",
+        "displayYear": "2024a"
+      },
+      "problems": {}
+    },
+    {
+      "id": "c881b0ae-470b-4b53-810c-b0f77702c4a1",
+      "reference": "清水恵ほか「京都市立不登校特例校における生徒支援―ミドルリーダーの視点からの訪問調査報告―」『福岡教育大学大学院教職実践専攻年報』第13号、2023年、363〜373頁。",
+      "citation": "(清水ほか　2023:５)",
+      "referenceWithSuffix": "清水恵ほか「京都市立不登校特例校における生徒支援―ミドルリーダーの視点からの訪問調査報告―」『福岡教育大学大学院教職実践専攻年報』第13号、2023年、363〜373頁。",
+      "citationWithSuffix": "(清水ほか　2023)",
+      "sortReading": "しみずめぐみ",
+      "readingMissing": false,
+      "suffixGroup": "清水_2023",
+      "sanitized": {
+        "id": "c881b0ae-470b-4b53-810c-b0f77702c4a1",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "清水",
+            "firstName": "恵",
+            "reading": "しみずめぐみ"
+          },
+          {
+            "lastName": "有吉",
+            "firstName": "由紀子",
+            "reading": "ありよしゆきこ"
+          },
+          {
+            "lastName": "権藤",
+            "firstName": "耕司",
+            "reading": "ごんどうこうじ"
+          },
+          {
+            "lastName": "三苫",
+            "firstName": "由美子",
+            "reading": "みとまゆみこ"
+          },
+          {
+            "lastName": "樽崎",
+            "firstName": "葉子",
+            "reading": ""
+          },
+          {
+            "lastName": "澤山",
+            "firstName": "愛",
+            "reading": ""
+          },
+          {
+            "lastName": "西山",
+            "firstName": "久子",
+            "reading": ""
+          },
+          {
+            "lastName": "納富",
+            "firstName": "恵子",
+            "reading": ""
+          }
+        ],
+        "title": "京都市立不登校特例校における生徒支援―ミドルリーダーの視点からの訪問調査報告―",
+        "journalName": "福岡教育大学大学院教職実践専攻年報",
+        "issue": "13",
+        "year": 2023,
+        "pages": "363~373",
+        "createdAt": "2025-06-28T07:09:51.276Z",
+        "updatedAt": "2025-06-28T07:09:51.276Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "13969425-c992-4c88-a8fb-cb56af01bc08",
+      "reference": "高垣明夫「生徒指導の視点から捉えた不登校特例校と夜間学級の生徒の相互交流の教育的価値―全国唯一の京都市洛友中学校の取り組みをもとにー」『京都女子大学教職支援センター研究紀要』第５号、2022年、33〜44頁。",
+      "citation": "(高垣　2022:５)",
+      "referenceWithSuffix": "高垣明夫「生徒指導の視点から捉えた不登校特例校と夜間学級の生徒の相互交流の教育的価値―全国唯一の京都市洛友中学校の取り組みをもとにー」『京都女子大学教職支援センター研究紀要』第５号、2022年、33〜44頁。",
+      "citationWithSuffix": "(高垣　2022)",
+      "sortReading": "たかがきあきお",
+      "readingMissing": false,
+      "suffixGroup": "高垣_2022",
+      "sanitized": {
+        "id": "13969425-c992-4c88-a8fb-cb56af01bc08",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "高垣",
+            "firstName": "明夫",
+            "reading": "たかがきあきお"
+          }
+        ],
+        "title": "生徒指導の視点から捉えた不登校特例校と夜間学級の生徒の相互交流の教育的価値―全国唯一の京都市洛友中学校の取り組みをもとにー",
+        "journalName": "京都女子大学教職支援センター研究紀要",
+        "issue": "5",
+        "year": 2022,
+        "pages": "33~44",
+        "createdAt": "2025-06-28T07:11:50.448Z",
+        "updatedAt": "2025-06-28T07:11:50.448Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "183008a1-5a73-413c-991e-91850c442981",
+      "reference": "田中亮ほか「学びの多様化学校（不登校特例校）における教育活動の成果と課題　―教育課程編成・支援の工夫に関する聞き取り調査を通してー」『東京学芸大学紀要』第75巻、2022年、35〜44頁。",
+      "citation": "(田中ほか　2022:５)",
+      "referenceWithSuffix": "田中亮ほか「学びの多様化学校（不登校特例校）における教育活動の成果と課題　―教育課程編成・支援の工夫に関する聞き取り調査を通してー」『東京学芸大学紀要』第75巻、2022年、35〜44頁。",
+      "citationWithSuffix": "(田中ほか　2022)",
+      "sortReading": "たなかりょう",
+      "readingMissing": false,
+      "suffixGroup": "田中_2022",
+      "sanitized": {
+        "id": "183008a1-5a73-413c-991e-91850c442981",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "田中",
+            "firstName": "亮",
+            "reading": "たなかりょう"
+          },
+          {
+            "lastName": "星野",
+            "firstName": "麗",
+            "reading": "ほしのれい"
+          },
+          {
+            "lastName": "奥住",
+            "firstName": "秀之",
+            "reading": "おくずみひでゆき"
+          },
+          {
+            "lastName": "小林",
+            "firstName": "巌",
+            "reading": "こばやしいわお"
+          }
+        ],
+        "title": "学びの多様化学校（不登校特例校）における教育活動の成果と課題　―教育課程編成・支援の工夫に関する聞き取り調査を通してー",
+        "journalName": "東京学芸大学紀要",
+        "volume": "75",
+        "year": 2022,
+        "pages": "35~44",
+        "createdAt": "2025-06-28T07:16:00.145Z",
+        "updatedAt": "2025-06-28T07:16:00.145Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "ba65ca96-122f-4665-889b-9d10bd3abda9",
+      "reference": "丸山忠璋『療法的音楽活動のすすめ　明日の教育と福祉のために』春秋社、2002年。",
+      "citation": "(丸山　2002:５)",
+      "referenceWithSuffix": "丸山忠璋『療法的音楽活動のすすめ　明日の教育と福祉のために』春秋社、2002年。",
+      "citationWithSuffix": "(丸山　2002)",
+      "sortReading": "まるやまただあき",
+      "readingMissing": false,
+      "suffixGroup": "丸山_2002",
+      "sanitized": {
+        "id": "ba65ca96-122f-4665-889b-9d10bd3abda9",
+        "type": "japanese-book",
+        "authors": [
+          {
+            "lastName": "丸山",
+            "firstName": "忠璋",
+            "reading": "まるやまただあき"
+          }
+        ],
+        "title": "療法的音楽活動のすすめ　明日の教育と福祉のために",
+        "publisher": "春秋社",
+        "year": 2002,
+        "createdAt": "2025-06-28T07:18:48.400Z",
+        "updatedAt": "2025-06-28T07:18:48.400Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "57f3de8f-c53b-46ff-92ff-b57a94e93e94",
+      "reference": "文部科学省『誰一人取り残されない学びの保障に向けた不登校対策(COCOLOプラン)』、2023年。",
+      "citation": "(文部科学省　2023:５)",
+      "referenceWithSuffix": "文部科学省『誰一人取り残されない学びの保障に向けた不登校対策(COCOLOプラン)』、2023年a。",
+      "citationWithSuffix": "(文部科学省　2023a)",
+      "sortReading": "文部科学省",
+      "readingMissing": true,
+      "suffixGroup": "文部科学省_2023",
+      "sanitized": {
+        "id": "57f3de8f-c53b-46ff-92ff-b57a94e93e94",
+        "type": "organization-book",
+        "organization": "文部科学省",
+        "title": "誰一人取り残されない学びの保障に向けた不登校対策(COCOLOプラン)",
+        "year": 2023,
+        "createdAt": "2025-06-28T07:22:04.921Z",
+        "updatedAt": "2025-06-28T07:22:04.922Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "09cb2371-25d5-4942-9af6-5cbd16bbd0f8",
+      "reference": "文部科学省『『不登校特例校』の新たな名称について（通知）』、2023年。",
+      "citation": "(文部科学省　2023:５)",
+      "referenceWithSuffix": "文部科学省『『不登校特例校』の新たな名称について（通知）』、2023年b。",
+      "citationWithSuffix": "(文部科学省　2023b)",
+      "sortReading": "文部科学省",
+      "readingMissing": true,
+      "suffixGroup": "文部科学省_2023",
+      "sanitized": {
+        "id": "09cb2371-25d5-4942-9af6-5cbd16bbd0f8",
+        "type": "organization-book",
+        "organization": "文部科学省",
+        "title": "『不登校特例校』の新たな名称について（通知）",
+        "year": 2023,
+        "createdAt": "2025-06-28T07:22:45.902Z",
+        "updatedAt": "2025-06-28T07:22:45.902Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "956c3d81-069a-4169-b112-3447d65bb4d7",
+      "reference": "文部科学省『学びの多様化学校の設置に向けて【手引き】』、2024年。",
+      "citation": "(文部科学省　2024:５)",
+      "referenceWithSuffix": "文部科学省『学びの多様化学校の設置に向けて【手引き】』、2024年a。",
+      "citationWithSuffix": "(文部科学省　2024a)",
+      "sortReading": "文部科学省",
+      "readingMissing": true,
+      "suffixGroup": "文部科学省_2024",
+      "sanitized": {
+        "id": "956c3d81-069a-4169-b112-3447d65bb4d7",
+        "type": "organization-book",
+        "organization": "文部科学省",
+        "title": "学びの多様化学校の設置に向けて【手引き】",
+        "year": 2024,
+        "createdAt": "2025-06-28T07:24:15.101Z",
+        "updatedAt": "2025-06-28T07:24:15.101Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "b98f6ffe-819f-4007-905d-9fecd68468f2",
+      "reference": "文部科学省webサイト 「不登校児童生徒の実態に配慮して特別に編成された教育課程に基づく教育を行う学校の概要」 https://www.mext.go.jp/a_menu/shotou/seitoshidou/1397860.htm (2025年11月4日閲覧)a",
+      "citation": "(文部科学省webページ a)",
+      "referenceWithSuffix": "文部科学省webサイト 「不登校児童生徒の実態に配慮して特別に編成された教育課程に基づく教育を行う学校の概要」 https://www.mext.go.jp/a_menu/shotou/seitoshidou/1397860.htm (2025年11月4日閲覧)a",
+      "citationWithSuffix": "(文部科学省webページ a)",
+      "sortReading": "文部科学省",
+      "readingMissing": true,
+      "suffixGroup": "文部科学省_",
+      "sanitized": {
+        "id": "b98f6ffe-819f-4007-905d-9fecd68468f2",
+        "type": "website",
+        "organization": "文部科学省",
+        "title": "不登校児童生徒の実態に配慮して特別に編成された教育課程に基づく教育を行う学校の概要",
+        "url": "https://www.mext.go.jp/a_menu/shotou/seitoshidou/1397860.htm",
+        "accessDate": "2025-11-04",
+        "createdAt": "2025-07-17T06:49:11.054Z",
+        "updatedAt": "2025-11-04T07:36:04.065Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "a",
+        "displayYear": "a"
+      },
+      "problems": {}
+    },
+    {
+      "id": "24d14dbd-ffe5-4a36-abe6-13f2669dc9a5",
+      "reference": "文部科学省『令和５年度児童生徒の問題行動・不登校等生徒指導上の諸課題に関する調査結果及びこれを踏まえた対応の充実について（通知）』、2024年b。",
+      "citation": "(文部科学省　2024b:５)",
+      "referenceWithSuffix": "文部科学省『令和５年度児童生徒の問題行動・不登校等生徒指導上の諸課題に関する調査結果及びこれを踏まえた対応の充実について（通知）』、2024年b。",
+      "citationWithSuffix": "(文部科学省　2024b)",
+      "sortReading": "文部科学省",
+      "readingMissing": true,
+      "suffixGroup": "文部科学省_2024",
+      "sanitized": {
+        "id": "24d14dbd-ffe5-4a36-abe6-13f2669dc9a5",
+        "type": "organization-book",
+        "organization": "文部科学省",
+        "title": "令和５年度児童生徒の問題行動・不登校等生徒指導上の諸課題に関する調査結果及びこれを踏まえた対応の充実について（通知）",
+        "year": 2024,
+        "createdAt": "2025-07-24T04:08:14.324Z",
+        "updatedAt": "2025-07-24T04:08:52.446Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "b",
+        "displayYear": "2024b",
+        "url": "https://www.mext.go.jp/a_menu/shotou/seitoshidou/1422178_00005.htm"
+      },
+      "problems": {}
+    },
+    {
+      "id": "602dc35a-5e1e-4fa8-99bd-a97faf62628b",
+      "reference": "鷲見佐知「ありのままの自分で学ぶ : 一人一人に学びを届ける : 岐阜県岐阜市立草潤中学校」東京：学事出版編『中等教育資料/文部科学省教育課程課編』第74-５号、2025年、26〜31頁。",
+      "citation": "(鷲見　2025:５)",
+      "referenceWithSuffix": "鷲見佐知「ありのままの自分で学ぶ : 一人一人に学びを届ける : 岐阜県岐阜市立草潤中学校」東京：学事出版編『中等教育資料/文部科学省教育課程課編』第74-５号、2025年、26〜31頁。",
+      "citationWithSuffix": "(鷲見　2025)",
+      "sortReading": "わしみさち",
+      "readingMissing": false,
+      "suffixGroup": "鷲見_2025",
+      "sanitized": {
+        "id": "602dc35a-5e1e-4fa8-99bd-a97faf62628b",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "鷲見",
+            "firstName": "佐知",
+            "reading": "わしみさち"
+          }
+        ],
+        "title": "ありのままの自分で学ぶ : 一人一人に学びを届ける : 岐阜県岐阜市立草潤中学校",
+        "editorialOrganization": "東京：学事出版",
+        "journalName": "中等教育資料/文部科学省教育課程課編",
+        "volume": "74",
+        "issue": "５",
+        "year": 2025,
+        "pages": "26~31",
+        "createdAt": "2025-07-30T14:40:36.043Z",
+        "updatedAt": "2025-07-30T14:40:36.043Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "5d7bca4b-467a-4bcc-8473-b3581e977573",
+      "reference": "文部科学省『不登校児童生徒への支援について』、2025年。",
+      "citation": "(文部科学省　2025:５)",
+      "referenceWithSuffix": "文部科学省『不登校児童生徒への支援について』、2025年。",
+      "citationWithSuffix": "(文部科学省　2025)",
+      "sortReading": "文部科学省",
+      "readingMissing": true,
+      "suffixGroup": "文部科学省_2025",
+      "sanitized": {
+        "id": "5d7bca4b-467a-4bcc-8473-b3581e977573",
+        "type": "organization-book",
+        "organization": "文部科学省",
+        "title": "不登校児童生徒への支援について",
+        "year": 2025,
+        "url": "https://www.mext.go.jp/content/20250410-mext_kyoiku01-000041658_03.pdf",
+        "createdAt": "2025-07-30T15:58:24.761Z",
+        "updatedAt": "2025-07-30T15:58:24.761Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "e98016dc-0c8b-4f58-ba34-de5790a9d28d",
+      "reference": "文部科学省webサイト 「フリースクール・不登校に対する取組」 https://www.mext.go.jp/march_lion/torikumi_futoukou.htm (2025年11月4日閲覧)b",
+      "citation": "(文部科学省webページ b)",
+      "referenceWithSuffix": "文部科学省webサイト 「フリースクール・不登校に対する取組」 https://www.mext.go.jp/march_lion/torikumi_futoukou.htm (2025年11月4日閲覧)b",
+      "citationWithSuffix": "(文部科学省webページ b)",
+      "sortReading": "文部科学省",
+      "readingMissing": true,
+      "suffixGroup": "文部科学省_",
+      "sanitized": {
+        "id": "e98016dc-0c8b-4f58-ba34-de5790a9d28d",
+        "type": "website",
+        "organization": "文部科学省",
+        "title": "フリースクール・不登校に対する取組",
+        "url": "https://www.mext.go.jp/march_lion/torikumi_futoukou.htm",
+        "accessDate": "2025-11-04",
+        "createdAt": "2025-07-31T01:42:38.151Z",
+        "updatedAt": "2025-11-04T07:33:37.935Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "b",
+        "displayYear": "b"
+      },
+      "problems": {}
+    },
+    {
+      "id": "51eb31c9-d031-44da-a66e-95a8b7d88a57",
+      "reference": "文部科学省『不登校児童生徒が欠席中に行った学習の成果に係る成績評価について（通知）』、2024年。",
+      "citation": "(文部科学省　2024:５)",
+      "referenceWithSuffix": "文部科学省『不登校児童生徒が欠席中に行った学習の成果に係る成績評価について（通知）』、2024年c。",
+      "citationWithSuffix": "(文部科学省　2024c)",
+      "sortReading": "文部科学省",
+      "readingMissing": true,
+      "suffixGroup": "文部科学省_2024",
+      "sanitized": {
+        "id": "51eb31c9-d031-44da-a66e-95a8b7d88a57",
+        "type": "organization-book",
+        "organization": "文部科学省",
+        "title": "不登校児童生徒が欠席中に行った学習の成果に係る成績評価について（通知）",
+        "year": 2024,
+        "url": "https://www.mext.go.jp/a_menu/shotou/seitoshidou/1422155_00002.htm",
+        "createdAt": "2025-07-31T01:56:34.791Z",
+        "updatedAt": "2025-07-31T01:56:34.791Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "3ae0f553-3e8c-4b06-8997-212d598b4914",
+      "reference": "星槎もみじ中学校webサイト 「星槎もみじ中 News Letter」 http://blog.livedoor.jp/momijijh/ (2025年11月4日閲覧)c",
+      "citation": "(星槎もみじ中学校webページ c)",
+      "referenceWithSuffix": "星槎もみじ中学校webサイト 「星槎もみじ中 News Letter」 http://blog.livedoor.jp/momijijh/ (2025年11月4日閲覧)",
+      "citationWithSuffix": "(星槎もみじ中学校webページ)",
+      "sortReading": "星槎もみじ中学校",
+      "readingMissing": true,
+      "suffixGroup": "星槎もみじ中学校_",
+      "sanitized": {
+        "id": "3ae0f553-3e8c-4b06-8997-212d598b4914",
+        "type": "website",
+        "organization": "星槎もみじ中学校",
+        "title": "星槎もみじ中 News Letter",
+        "url": "http://blog.livedoor.jp/momijijh/",
+        "accessDate": "2025-11-04",
+        "createdAt": "2025-09-05T07:49:43.270Z",
+        "updatedAt": "2025-11-04T07:35:10.332Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "c",
+        "displayYear": "c"
+      },
+      "problems": {}
+    },
+    {
+      "id": "89fbcc91-9b27-49bb-9d51-72de77220891",
+      "reference": "西濃学園中学校webサイト 「学園日誌」 https://seino-gakuen.ed.jp/diary/ (2025年11月4日閲覧)d",
+      "citation": "(西濃学園中学校webページ d)",
+      "referenceWithSuffix": "西濃学園中学校webサイト 「学園日誌」 https://seino-gakuen.ed.jp/diary/ (2025年11月4日閲覧)",
+      "citationWithSuffix": "(西濃学園中学校webページ)",
+      "sortReading": "西濃学園中学校",
+      "readingMissing": true,
+      "suffixGroup": "西濃学園中学校_",
+      "sanitized": {
+        "id": "89fbcc91-9b27-49bb-9d51-72de77220891",
+        "type": "website",
+        "organization": "西濃学園中学校",
+        "title": "学園日誌",
+        "url": "https://seino-gakuen.ed.jp/diary/",
+        "accessDate": "2025-11-04",
+        "createdAt": "2025-09-05T07:50:27.821Z",
+        "updatedAt": "2025-11-04T07:37:00.340Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "d",
+        "displayYear": "d"
+      },
+      "problems": {}
+    },
+    {
+      "id": "1505b13c-e496-4c88-94d6-6c11b43713be",
+      "reference": "星槎名古屋中学校webサイト 「学校ブログ」 https://seisa-nagoyajh.ed.jp/category/school-blog/ (2025年11月4日閲覧)e",
+      "citation": "(星槎名古屋中学校webページ e)",
+      "referenceWithSuffix": "星槎名古屋中学校webサイト 「学校ブログ」 https://seisa-nagoyajh.ed.jp/category/school-blog/ (2025年11月4日閲覧)",
+      "citationWithSuffix": "(星槎名古屋中学校webページ)",
+      "sortReading": "星槎名古屋中学校",
+      "readingMissing": true,
+      "suffixGroup": "星槎名古屋中学校_",
+      "sanitized": {
+        "id": "1505b13c-e496-4c88-94d6-6c11b43713be",
+        "type": "website",
+        "title": "学校ブログ",
+        "accessDate": "2025-11-04",
+        "url": "https://seisa-nagoyajh.ed.jp/category/school-blog/",
+        "organization": "星槎名古屋中学校",
+        "createdAt": "2025-09-05T07:51:06.437Z",
+        "updatedAt": "2025-11-04T07:37:42.949Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "e",
+        "displayYear": "e"
+      },
+      "problems": {}
+    },
+    {
+      "id": "eef29979-759a-45cd-a056-d38228ad9680",
+      "reference": "三豊市立高瀬中学校webサイト 「高中ブログ」 https://mitoyo.schoolweb.ne.jp/3720004/weblog?blog_page=3 (2025年11月4日閲覧)f",
+      "citation": "(三豊市立高瀬中学校webページ f)",
+      "referenceWithSuffix": "三豊市立高瀬中学校webサイト 「高中ブログ」 https://mitoyo.schoolweb.ne.jp/3720004/weblog?blog_page=3 (2025年11月4日閲覧)",
+      "citationWithSuffix": "(三豊市立高瀬中学校webページ)",
+      "sortReading": "三豊市立高瀬中学校",
+      "readingMissing": true,
+      "suffixGroup": "三豊市立高瀬中学校_",
+      "sanitized": {
+        "id": "eef29979-759a-45cd-a056-d38228ad9680",
+        "type": "website",
+        "organization": "三豊市立高瀬中学校",
+        "title": "高中ブログ",
+        "url": "https://mitoyo.schoolweb.ne.jp/3720004/weblog?blog_page=3",
+        "accessDate": "2025-11-04",
+        "createdAt": "2025-09-05T07:52:02.628Z",
+        "updatedAt": "2025-11-04T07:38:12.096Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "f",
+        "displayYear": "f"
+      },
+      "problems": {}
+    },
+    {
+      "id": "38fca2f2-4aee-4c0f-b35b-23c09f46a52b",
+      "reference": "星槎中学校webサイト 「星槎中学校のブログ」 https://www.seisahighschool.ed.jp/jrh/blog/ (2025年11月4日閲覧)g",
+      "citation": "(星槎中学校webページ g)",
+      "referenceWithSuffix": "星槎中学校webサイト 「星槎中学校のブログ」 https://www.seisahighschool.ed.jp/jrh/blog/ (2025年11月4日閲覧)",
+      "citationWithSuffix": "(星槎中学校webページ)",
+      "sortReading": "星槎中学校",
+      "readingMissing": true,
+      "suffixGroup": "星槎中学校_",
+      "sanitized": {
+        "id": "38fca2f2-4aee-4c0f-b35b-23c09f46a52b",
+        "type": "website",
+        "title": "星槎中学校のブログ",
+        "url": "https://www.seisahighschool.ed.jp/jrh/blog/",
+        "organization": "星槎中学校",
+        "accessDate": "2025-11-04",
+        "createdAt": "2025-09-05T07:53:00.023Z",
+        "updatedAt": "2025-11-04T07:40:47.888Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "g",
+        "displayYear": "g"
+      },
+      "problems": {}
+    },
+    {
+      "id": "8fa2172e-cb51-4d31-b8a9-6710033f0138",
+      "reference": "大和郡山市立郡山北小学校・郡山中学校 分教室ASUwebサイト 「ブログ」 https://asu-universe.blogspot.com/search?updated-max=2024-06-17T08:30:00%2B09:00&max-results=13 (2025年11月4日閲覧)h",
+      "citation": "(大和郡山市立郡山北小学校・郡山中学校 分教室ASUwebページ h)",
+      "referenceWithSuffix": "大和郡山市立郡山北小学校・郡山中学校 分教室ASUwebサイト 「ブログ」 https://asu-universe.blogspot.com/search?updated-max=2024-06-17T08:30:00%2B09:00&max-results=13 (2025年11月4日閲覧)",
+      "citationWithSuffix": "(大和郡山市立郡山北小学校・郡山中学校 分教室ASUwebページ)",
+      "sortReading": "大和郡山市立郡山北小学校・郡山中学校 分教室ASU",
+      "readingMissing": true,
+      "suffixGroup": "大和郡山市立郡山北小学校・郡山中学校 分教室ASU_",
+      "sanitized": {
+        "id": "8fa2172e-cb51-4d31-b8a9-6710033f0138",
+        "type": "website",
+        "title": "ブログ",
+        "url": "https://asu-universe.blogspot.com/search?updated-max=2024-06-17T08:30:00%2B09:00&max-results=13",
+        "accessDate": "2025-11-04",
+        "organization": "大和郡山市立郡山北小学校・郡山中学校 分教室ASU",
+        "createdAt": "2025-09-05T07:53:40.589Z",
+        "updatedAt": "2025-11-04T07:44:32.766Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "h",
+        "displayYear": "h"
+      },
+      "problems": {}
+    },
+    {
+      "id": "26b41217-612a-468b-a7f6-d8f68b1b615c",
+      "reference": "京都市立洛風中学校webサイト 「京都市立洛風中学校」 https://cms.edu.city.kyoto.jp/weblog/index.php?id=201704&date=20250331&no=6 (2025年11月4日閲覧)i",
+      "citation": "(京都市立洛風中学校webページ i)",
+      "referenceWithSuffix": "京都市立洛風中学校webサイト 「京都市立洛風中学校」 https://cms.edu.city.kyoto.jp/weblog/index.php?id=201704&date=20250331&no=6 (2025年11月4日閲覧)",
+      "citationWithSuffix": "(京都市立洛風中学校webページ)",
+      "sortReading": "京都市立洛風中学校",
+      "readingMissing": true,
+      "suffixGroup": "京都市立洛風中学校_",
+      "sanitized": {
+        "id": "26b41217-612a-468b-a7f6-d8f68b1b615c",
+        "type": "website",
+        "organization": "京都市立洛風中学校",
+        "url": "https://cms.edu.city.kyoto.jp/weblog/index.php?id=201704&date=20250331&no=6",
+        "accessDate": "2025-11-04",
+        "title": "京都市立洛風中学校",
+        "createdAt": "2025-09-05T07:57:01.194Z",
+        "updatedAt": "2025-11-04T07:45:30.045Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "i",
+        "displayYear": "i"
+      },
+      "problems": {}
+    },
+    {
+      "id": "ee56605b-7012-4d4d-b860-25b5d2cd13fc",
+      "reference": "岐阜市立草潤中学校webサイト 「ブログ」 https://gifu-city.schoolcms.net/soujun-j/category/sougou/page/2/ (2025年11月4日閲覧)j",
+      "citation": "(岐阜市立草潤中学校webページ j)",
+      "referenceWithSuffix": "岐阜市立草潤中学校webサイト 「ブログ」 https://gifu-city.schoolcms.net/soujun-j/category/sougou/page/2/ (2025年11月4日閲覧)",
+      "citationWithSuffix": "(岐阜市立草潤中学校webページ)",
+      "sortReading": "岐阜市立草潤中学校",
+      "readingMissing": true,
+      "suffixGroup": "岐阜市立草潤中学校_",
+      "sanitized": {
+        "id": "ee56605b-7012-4d4d-b860-25b5d2cd13fc",
+        "type": "website",
+        "organization": "岐阜市立草潤中学校",
+        "title": "ブログ",
+        "url": "https://gifu-city.schoolcms.net/soujun-j/category/sougou/page/2/",
+        "accessDate": "2025-11-04",
+        "createdAt": "2025-09-05T07:57:36.526Z",
+        "updatedAt": "2025-11-04T07:45:56.183Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "yearSuffix": "j",
+        "displayYear": "j"
+      },
+      "problems": {}
+    },
+    {
+      "id": "79165215-e19b-42cb-ae2c-1917245312db",
+      "reference": "京都市教育委員会『令和７年度京都市立洛友中学校二部学級募集要項』、2024年。",
+      "citation": "(京都市教育委員会　2024:５)",
+      "referenceWithSuffix": "京都市教育委員会『令和７年度京都市立洛友中学校二部学級募集要項』、2024年b。",
+      "citationWithSuffix": "(京都市教育委員会　2024b)",
+      "sortReading": "京都市教育委員会",
+      "readingMissing": true,
+      "suffixGroup": "京都市教育委員会_2024",
+      "sanitized": {
+        "id": "79165215-e19b-42cb-ae2c-1917245312db",
+        "type": "organization-book",
+        "organization": "京都市教育委員会",
+        "title": "令和７年度京都市立洛友中学校二部学級募集要項",
+        "year": 2024,
+        "url": "https://www.city.kyoto.lg.jp/kyoiku/cmsfiles/contents/0000260/260020/R7boshuuyoukou.pdf",
+        "createdAt": "2025-10-06T06:30:53.306Z",
+        "updatedAt": "2025-10-06T06:30:53.306Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "0e786fea-f04c-4cba-8d7c-cb251cba1d0f",
+      "reference": "笹野恵理子「序章　今なぜ学校音楽文化を問うのか」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年、３〜22頁。",
+      "citation": "(笹野　2024:５)",
+      "referenceWithSuffix": "笹野恵理子「序章　今なぜ学校音楽文化を問うのか」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年b、３〜22頁。",
+      "citationWithSuffix": "(笹野　2024b)",
+      "sortReading": "ささのえりこ",
+      "readingMissing": false,
+      "suffixGroup": "笹野_2024",
+      "sanitized": {
+        "id": "0e786fea-f04c-4cba-8d7c-cb251cba1d0f",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "笹野",
+            "firstName": "恵理子",
+            "reading": "ささのえりこ"
+          }
+        ],
+        "title": "序章　今なぜ学校音楽文化を問うのか",
+        "editorialOrganization": "学校音楽文化研究会",
+        "journalName": "学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー",
+        "year": 2024,
+        "pages": "3-22",
+        "createdAt": "2025-10-30T08:21:57.903Z",
+        "updatedAt": "2025-10-30T08:21:57.905Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "640b9a07-030a-44be-9817-fd32c34c1935",
+      "reference": "多賀秀紀「第３章　学校音楽文化の担い手としての「子ども」ー彼/彼女らの「声」を聴くー」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年、65〜86頁。",
+      "citation": "(多賀　2024:５)",
+      "referenceWithSuffix": "多賀秀紀「第３章　学校音楽文化の担い手としての「子ども」ー彼/彼女らの「声」を聴くー」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年、65〜86頁。",
+      "citationWithSuffix": "(多賀　2024)",
+      "sortReading": "たがひでのり",
+      "readingMissing": false,
+      "suffixGroup": "多賀_2024",
+      "sanitized": {
+        "id": "640b9a07-030a-44be-9817-fd32c34c1935",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "多賀",
+            "firstName": "秀紀",
+            "reading": "たがひでのり"
+          }
+        ],
+        "title": "第３章　学校音楽文化の担い手としての「子ども」ー彼/彼女らの「声」を聴くー",
+        "editorialOrganization": "学校音楽文化研究会",
+        "journalName": "学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー",
+        "year": 2024,
+        "pages": "65-86",
+        "createdAt": "2025-10-30T08:24:37.801Z",
+        "updatedAt": "2025-11-04T08:30:33.618Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "18300aac-f1f7-4dbd-b3bd-fc22305b5599",
+      "reference": "菅道子道子・上野智子・山崎由可里「第11章　中学校特別支援学校の「自立活動」にみる学校音楽文化」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年、247〜269頁。",
+      "citation": "(菅道子・上野・山崎　2024:５)",
+      "referenceWithSuffix": "菅道子道子・上野智子・山崎由可里「第11章　中学校特別支援学校の「自立活動」にみる学校音楽文化」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年、247〜269頁。",
+      "citationWithSuffix": "(菅道子・上野・山崎　2024)",
+      "sortReading": "かんみちこ",
+      "readingMissing": false,
+      "suffixGroup": "菅道子_2024",
+      "sanitized": {
+        "id": "18300aac-f1f7-4dbd-b3bd-fc22305b5599",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "菅道子",
+            "firstName": "道子",
+            "reading": "かんみちこ"
+          },
+          {
+            "lastName": "上野",
+            "firstName": "智子",
+            "reading": "うえのともこ"
+          },
+          {
+            "lastName": "山崎",
+            "firstName": "由可里",
+            "reading": "やまざきゆかり"
+          }
+        ],
+        "title": "第11章　中学校特別支援学校の「自立活動」にみる学校音楽文化",
+        "editorialOrganization": "学校音楽文化研究会",
+        "journalName": "学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー",
+        "year": 2024,
+        "pages": "247-269",
+        "createdAt": "2025-10-30T08:29:36.430Z",
+        "updatedAt": "2025-11-04T08:30:51.643Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "fee308c2-579c-479b-865d-99c82637e0de",
+      "reference": "文部科学省『中学校学習指導要領（平成29年度告示）解説　音楽編』、2017年。",
+      "citation": "(文部科学省　2017:５)",
+      "referenceWithSuffix": "文部科学省『中学校学習指導要領（平成29年度告示）解説　音楽編』、2017年。",
+      "citationWithSuffix": "(文部科学省　2017)",
+      "sortReading": "文部科学省",
+      "readingMissing": true,
+      "suffixGroup": "文部科学省_2017",
+      "sanitized": {
+        "id": "fee308c2-579c-479b-865d-99c82637e0de",
+        "type": "organization-book",
+        "organization": "文部科学省",
+        "title": "中学校学習指導要領（平成29年度告示）解説　音楽編",
+        "year": 2017,
+        "createdAt": "2025-11-29T08:25:34.913Z",
+        "updatedAt": "2025-11-29T08:35:28.952Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ]
+      },
+      "problems": {}
+    },
+    {
+      "id": "0c42b9cf-3aea-4e59-987c-836989ab6828",
+      "reference": "笹野恵理子「終章　学校音楽文化論の展望」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年、333〜338頁。",
+      "citation": "(笹野　2024:５)",
+      "referenceWithSuffix": "笹野恵理子「終章　学校音楽文化論の展望」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年c、333〜338頁。",
+      "citationWithSuffix": "(笹野　2024c)",
+      "sortReading": "ささのえりこ",
+      "readingMissing": false,
+      "suffixGroup": "笹野_2024",
+      "sanitized": {
+        "id": "0c42b9cf-3aea-4e59-987c-836989ab6828",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "笹野",
+            "firstName": "恵理子",
+            "reading": "ささのえりこ"
+          }
+        ],
+        "title": "終章　学校音楽文化論の展望",
+        "editorialOrganization": "学校音楽文化研究会",
+        "journalName": "学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー",
+        "year": 2024,
+        "pages": "333-338",
+        "createdAt": "2025-12-03T12:43:56.015Z",
+        "updatedAt": "2025-12-03T12:43:56.015Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "eb9248a8-54b3-46ff-9b98-4b8275b85ce6",
+      "reference": "YouTubewebサイト 「【Ado】私は最強（ウタ from ONE PIECE FILM RED)」 https://www.youtube.com/watch?v=sk1Z-Hqwwog (2025年12月7日閲覧)",
+      "citation": "(YouTubewebページ)",
+      "referenceWithSuffix": "YouTubewebサイト 「【Ado】私は最強（ウタ from ONE PIECE FILM RED)」 https://www.youtube.com/watch?v=sk1Z-Hqwwog (2025年12月7日閲覧)",
+      "citationWithSuffix": "(YouTubewebページ)",
+      "sortReading": "YouTube",
+      "readingMissing": true,
+      "suffixGroup": "YouTube_",
+      "sanitized": {
+        "id": "eb9248a8-54b3-46ff-9b98-4b8275b85ce6",
+        "type": "website",
+        "organization": "YouTube",
+        "title": "【Ado】私は最強（ウタ from ONE PIECE FILM RED)",
+        "accessDate": "2025-12-07",
+        "url": "https://www.youtube.com/watch?v=sk1Z-Hqwwog",
+        "createdAt": "2025-12-09T11:22:13.964Z",
+        "updatedAt": "2025-12-09T11:22:13.974Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "82707bf0-d7ec-4c4f-8988-adeadf2199f9",
+      "reference": "西島千尋「第２章　学校音楽教育における文化衝突ーあたりまえの関係を問うー」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年、44〜64頁。",
+      "citation": "(西島　2024:５)",
+      "referenceWithSuffix": "西島千尋「第２章　学校音楽教育における文化衝突ーあたりまえの関係を問うー」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年、44〜64頁。",
+      "citationWithSuffix": "(西島　2024)",
+      "sortReading": "にしじまちひろ",
+      "readingMissing": false,
+      "suffixGroup": "西島_2024",
+      "sanitized": {
+        "id": "82707bf0-d7ec-4c4f-8988-adeadf2199f9",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "西島",
+            "firstName": "千尋",
+            "reading": "にしじまちひろ"
+          }
+        ],
+        "title": "第２章　学校音楽教育における文化衝突ーあたりまえの関係を問うー",
+        "editorialOrganization": "学校音楽文化研究会",
+        "journalName": "学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー",
+        "year": 2024,
+        "pages": "44-64",
+        "createdAt": "2025-12-09T11:24:49.020Z",
+        "updatedAt": "2025-12-09T11:24:49.020Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "deb05b1e-f98f-402f-9214-445839f53f17",
+      "reference": "樫下達也「第４章　学校音楽文化と校内放送」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年、87〜106頁。",
+      "citation": "(樫下　2024:５)",
+      "referenceWithSuffix": "樫下達也「第４章　学校音楽文化と校内放送」学校音楽文化研究会編『学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー』、2024年、87〜106頁。",
+      "citationWithSuffix": "(樫下　2024)",
+      "sortReading": "かししたたつや",
+      "readingMissing": false,
+      "suffixGroup": "樫下_2024",
+      "sanitized": {
+        "id": "deb05b1e-f98f-402f-9214-445839f53f17",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "樫下",
+            "firstName": "達也",
+            "reading": "かししたたつや"
+          }
+        ],
+        "title": "第４章　学校音楽文化と校内放送",
+        "editorialOrganization": "学校音楽文化研究会",
+        "journalName": "学校音楽文化論ー人・モノ・制度の諸相からコンテクストを探るー",
+        "year": 2024,
+        "pages": "87-106",
+        "createdAt": "2025-12-09T11:26:12.799Z",
+        "updatedAt": "2025-12-09T11:26:12.799Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "f9868bab-96d0-4afe-9315-9c9c8ee87b13",
+      "reference": "文部科学省『「教育支援センター（適応指導教室）に関する実態調査」結果』、2019年。",
+      "citation": "(文部科学省　2019:５)",
+      "referenceWithSuffix": "文部科学省『「教育支援センター（適応指導教室）に関する実態調査」結果』、2019年。",
+      "citationWithSuffix": "(文部科学省　2019)",
+      "sortReading": "文部科学省",
+      "readingMissing": true,
+      "suffixGroup": "文部科学省_2019",
+      "sanitized": {
+        "id": "f9868bab-96d0-4afe-9315-9c9c8ee87b13",
+        "type": "organization-book",
+        "organization": "文部科学省",
+        "title": "「教育支援センター（適応指導教室）に関する実態調査」結果",
+        "year": 2019,
+        "url": "https://www.mext.go.jp/component/a_menu/education/detail/__icsFiles/afieldfile/2019/05/20/1416689_002.pdf",
+        "createdAt": "2025-12-13T10:06:13.416Z",
+        "updatedAt": "2025-12-13T10:06:53.945Z",
+        "authors": [
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ]
+      },
+      "problems": {}
+    }
+  ],
+  "validReferences": [
+    {
+      "id": "v1",
+      "reference": "山田太郎『音楽教育の研究』音楽之友社、2020年。",
+      "citation": "(山田　2020:５)",
+      "referenceWithSuffix": "山田太郎『音楽教育の研究』音楽之友社、2020年a。",
+      "citationWithSuffix": "(山田　2020a)",
+      "sortReading": "やまだたろう",
+      "readingMissing": false,
+      "suffixGroup": "山田_2020",
+      "sanitized": {
+        "id": "v1",
+        "type": "japanese-book",
+        "authors": [
+          {
+            "lastName": "山田",
+            "firstName": "太郎",
+            "reading": "やまだたろう"
+          }
+        ],
+        "title": "音楽教育の研究",
+        "publisher": "音楽之友社",
+        "year": 2020,
+        "createdAt": "2024-01-01T00:00:00Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v2",
+      "reference": "山田太郎ほか『合唱指導』教育芸術社、2020年。",
+      "citation": "(山田ほか　2020:５)",
+      "referenceWithSuffix": "山田太郎ほか『合唱指導』教育芸術社、2020年b。",
+      "citationWithSuffix": "(山田ほか　2020b)",
+      "sortReading": "やまだたろう",
+      "readingMissing": false,
+      "suffixGroup": "山田_2020",
+      "sanitized": {
+        "id": "v2",
+        "type": "japanese-book",
+        "authors": [
+          {
+            "lastName": "山田",
+            "firstName": "太郎",
+            "reading": ""
+          },
+          {
+            "lastName": "鈴木",
+            "firstName": "花子",
+            "reading": ""
+          },
+          {
+            "lastName": "佐藤",
+            "firstName": "一郎",
+            "reading": ""
+          },
+          {
+            "lastName": "高橋",
+            "firstName": "次郎",
+            "reading": ""
+          }
+        ],
+        "title": "合唱指導",
+        "publisher": "教育芸術社",
+        "year": 2020,
+        "editors": "田中",
+        "translators": "戸口幸策",
+        "isbn": "978-4-00-000000-0",
+        "createdAt": "2024-01-02T00:00:00Z"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v3",
+      "reference": "文部省『T』P、1950年b。",
+      "citation": "(文部省　1950b:５)",
+      "referenceWithSuffix": "文部省『T』P、1950年。",
+      "citationWithSuffix": "(文部省　1950)",
+      "sortReading": "文部省",
+      "readingMissing": true,
+      "suffixGroup": "文部省_1950",
+      "sanitized": {
+        "id": "v3",
+        "type": "japanese-book",
+        "authors": [
+          {
+            "lastName": "文部省",
+            "firstName": "",
+            "reading": ""
+          },
+          {
+            "lastName": "",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "title": "T",
+        "publisher": "P",
+        "year": "1950",
+        "yearSuffix": "b"
+      },
+      "problems": {
+        "authors.0.firstName": "名は必須項目です。姓の欄に氏名がまとめて入っている場合は、姓と名に分けて入力してください",
+        "authors.1.lastName": "姓は必須項目です",
+        "authors.1.firstName": "名は必須項目です"
+      }
+    },
+    {
+      "id": "v4",
+      "reference": "岡本千佳「論文」音楽教育史学会編『雑誌』第３-47号、2017年、15〜28頁。",
+      "citation": "(岡本　2017:５)",
+      "referenceWithSuffix": "岡本千佳「論文」音楽教育史学会編『雑誌』第３-47号、2017年、15〜28頁。",
+      "citationWithSuffix": "(岡本　2017)",
+      "sortReading": "岡本",
+      "readingMissing": true,
+      "suffixGroup": "岡本_2017",
+      "sanitized": {
+        "id": "v4",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "岡本",
+            "firstName": "千佳",
+            "reading": ""
+          }
+        ],
+        "title": "論文",
+        "editorialOrganization": "音楽教育史学会 編",
+        "journalName": "雑誌",
+        "volume": "第3巻",
+        "issue": "47",
+        "year": 2017,
+        "pages": "pp.15~28頁"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v5",
+      "reference": "権藤敦子・小山英恵「昭和初期」『音楽教育史研究』第８号、2005年、９頁。",
+      "citation": "(権藤・小山　2005:５)",
+      "referenceWithSuffix": "権藤敦子・小山英恵「昭和初期」『音楽教育史研究』第８号、2005年、９頁。",
+      "citationWithSuffix": "(権藤・小山　2005)",
+      "sortReading": "権藤",
+      "readingMissing": true,
+      "suffixGroup": "権藤_2005",
+      "sanitized": {
+        "id": "v5",
+        "type": "japanese-journal",
+        "authors": [
+          {
+            "lastName": "権藤",
+            "firstName": "敦子",
+            "reading": ""
+          },
+          {
+            "lastName": "小山",
+            "firstName": "英恵",
+            "reading": ""
+          }
+        ],
+        "title": "昭和初期",
+        "journalName": "音楽教育史研究",
+        "issue": "８",
+        "year": 2005,
+        "pages": 9
+      },
+      "problems": {}
+    },
+    {
+      "id": "v6",
+      "reference": "河口道朗「音楽教育の理論」、日本音楽教育学会編『音楽教育学の未来』音楽之友社、2009年、３〜20頁。",
+      "citation": "(河口　2009:５)",
+      "referenceWithSuffix": "河口道朗「音楽教育の理論」、日本音楽教育学会編『音楽教育学の未来』音楽之友社、2009年、３〜20頁。",
+      "citationWithSuffix": "(河口　2009)",
+      "sortReading": "河口",
+      "readingMissing": true,
+      "suffixGroup": "河口_2009",
+      "sanitized": {
+        "id": "v6",
+        "type": "japanese-chapter",
+        "authors": [
+          {
+            "lastName": "河口",
+            "firstName": "道朗",
+            "reading": ""
+          }
+        ],
+        "title": "音楽教育の理論",
+        "editors": "日本音楽教育学会 編",
+        "bookTitle": "音楽教育学の未来",
+        "publisher": "音楽之友社",
+        "year": 2009,
+        "pages": "3-20"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v7",
+      "reference": "文部科学省『小学校学習指導要領解説 音楽編』、2017年。",
+      "citation": "(文部科学省　2017:５)",
+      "referenceWithSuffix": "文部科学省『小学校学習指導要領解説 音楽編』、2017年。",
+      "citationWithSuffix": "(文部科学省　2017)",
+      "sortReading": "もんぶかがくしょう",
+      "readingMissing": false,
+      "suffixGroup": "文部科学省_2017",
+      "sanitized": {
+        "id": "v7",
+        "type": "organization-book",
+        "organization": "文部科学省",
+        "organizationReading": "もんぶかがくしょう",
+        "title": "小学校学習指導要領解説 音楽編",
+        "year": 2017,
+        "url": "https://www.mext.go.jp/"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v8",
+      "reference": "Grout, Donald J., Claude V. Palisca. *A History of Western Music*. New York: Norton, 1960.",
+      "citation": "(Grout・Palisca　1960:5)",
+      "referenceWithSuffix": "Grout, Donald J., Claude V. Palisca. *A History of Western Music*. New York: Norton, 1960.",
+      "citationWithSuffix": "(Grout・Palisca　1960)",
+      "sortReading": "Grout",
+      "readingMissing": false,
+      "suffixGroup": "Grout_1960",
+      "sanitized": {
+        "id": "v8",
+        "type": "english-book",
+        "authors": [
+          {
+            "lastName": "Grout",
+            "firstName": "Donald J.",
+            "reading": ""
+          },
+          {
+            "lastName": "Palisca",
+            "firstName": "Claude V.",
+            "reading": ""
+          }
+        ],
+        "title": "A History of Western Music",
+        "publisherLocation": "New York",
+        "publisher": "Norton",
+        "year": 1960
+      },
+      "problems": {}
+    },
+    {
+      "id": "v9",
+      "reference": "UNESCO. *Report*. Paris: UNESCO, 2001.",
+      "citation": "(UNESCO　2001:5)",
+      "referenceWithSuffix": "UNESCO. *Report*. Paris: UNESCO, 2001.",
+      "citationWithSuffix": "(UNESCO　2001)",
+      "sortReading": "UNESCO",
+      "readingMissing": false,
+      "suffixGroup": "UNESCO_2001",
+      "sanitized": {
+        "id": "v9",
+        "type": "english-book",
+        "authors": [
+          {
+            "lastName": "UNESCO",
+            "firstName": "",
+            "reading": ""
+          }
+        ],
+        "title": "Report",
+        "publisherLocation": "Paris",
+        "publisher": "UNESCO",
+        "year": 2001
+      },
+      "problems": {
+        "authors.0.firstName": "名は必須項目です。姓の欄に氏名がまとめて入っている場合は、姓と名に分けて入力してください"
+      }
+    },
+    {
+      "id": "v10",
+      "reference": "Smith, John, et al., \"Music\", *Journal* 3(2). (2001) pp. 12-34.",
+      "citation": "(Smithほか　2001:5)",
+      "referenceWithSuffix": "Smith, John, et al., \"Music\", *Journal* 3(2). (2001) pp. 12-34.",
+      "citationWithSuffix": "(Smithほか　2001)",
+      "sortReading": "Smith",
+      "readingMissing": false,
+      "suffixGroup": "Smith_2001",
+      "sanitized": {
+        "id": "v10",
+        "type": "english-journal",
+        "authors": [
+          {
+            "lastName": "Smith",
+            "firstName": "John",
+            "reading": ""
+          },
+          {
+            "lastName": "Doe",
+            "firstName": "Jane",
+            "reading": ""
+          },
+          {
+            "lastName": "Roe",
+            "firstName": "R.",
+            "reading": ""
+          },
+          {
+            "lastName": "Poe",
+            "firstName": "E.",
+            "reading": ""
+          }
+        ],
+        "title": "Music",
+        "journalName": "Journal",
+        "volume": "３",
+        "issue": "2",
+        "year": 2001,
+        "pages": "１２-３４"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v11",
+      "reference": "Elliott, David, \"Chapter\", *Praxial Music Education*. (Oxford: OUP, 2005) pp. 3-25.",
+      "citation": "(Elliott　2005:5)",
+      "referenceWithSuffix": "Elliott, David, \"Chapter\", *Praxial Music Education*. (Oxford: OUP, 2005) pp. 3-25.",
+      "citationWithSuffix": "(Elliott　2005)",
+      "sortReading": "Elliott",
+      "readingMissing": false,
+      "suffixGroup": "Elliott_2005",
+      "sanitized": {
+        "id": "v11",
+        "type": "english-chapter",
+        "authors": [
+          {
+            "lastName": "Elliott",
+            "firstName": "David",
+            "reading": ""
+          }
+        ],
+        "title": "Chapter",
+        "bookTitle": "Praxial Music Education",
+        "publisherLocation": "Oxford",
+        "publisher": "OUP",
+        "year": 2005,
+        "pages": "pp. 3–25"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v12",
+      "reference": "グラウト、ドナルド・パリスカ、クロード、戸口幸策・津上英輔訳『西洋音楽史』、音楽之友社、1998年。(Grout, Donald J., Claude V. Palisca. *A History of Western Music*. New York: Norton, 1996.)",
+      "citation": "(グラウト・パリスカ　1998(1996):５)",
+      "referenceWithSuffix": "グラウト、ドナルド・パリスカ、クロード、戸口幸策・津上英輔訳『西洋音楽史』、音楽之友社、1998年。(Grout, Donald J., Claude V. Palisca. *A History of Western Music*. New York: Norton, 1996.)",
+      "citationWithSuffix": "(グラウト・パリスカ　1998(1996))",
+      "sortReading": "ぐらうと",
+      "readingMissing": false,
+      "suffixGroup": "グラウト_1998",
+      "sanitized": {
+        "id": "v12",
+        "type": "translation",
+        "originalAuthors": [
+          {
+            "lastName": "グラウト",
+            "firstName": "ドナルド",
+            "reading": "ぐらうと"
+          },
+          {
+            "lastName": "パリスカ",
+            "firstName": "クロード",
+            "reading": ""
+          }
+        ],
+        "originalAuthorsEnglish": [
+          {
+            "lastName": "Grout",
+            "firstName": "Donald J.",
+            "reading": ""
+          },
+          {
+            "lastName": "Palisca",
+            "firstName": "Claude V.",
+            "reading": ""
+          }
+        ],
+        "translators": [
+          {
+            "lastName": "戸口",
+            "firstName": "幸策",
+            "reading": ""
+          },
+          {
+            "lastName": "津上",
+            "firstName": "英輔",
+            "reading": ""
+          }
+        ],
+        "title": "西洋音楽史",
+        "publisher": "音楽之友社",
+        "year": 1998,
+        "originalTitle": "A History of Western Music",
+        "originalPublisherLocation": "New York",
+        "originalPublisher": "Norton",
+        "originalYear": 1996
+      },
+      "problems": {}
+    },
+    {
+      "id": "v13",
+      "reference": "グラウト、ドナルド、服部幸三・戸口幸策訳『西洋音楽史』、音楽之友社、1969年。(グラウト, ドナルド. *A History*. New York: Norton, 1960.)",
+      "citation": "(グラウト　1969(1960):５)",
+      "referenceWithSuffix": "グラウト、ドナルド、服部幸三・戸口幸策訳『西洋音楽史』、音楽之友社、1969年。(グラウト, ドナルド. *A History*. New York: Norton, 1960.)",
+      "citationWithSuffix": "(グラウト　1969(1960))",
+      "sortReading": "ぐらうと",
+      "readingMissing": false,
+      "suffixGroup": "グラウト_1969",
+      "sanitized": {
+        "id": "v13",
+        "type": "translation",
+        "originalAuthorLastName": "グラウト",
+        "originalAuthorFirstName": "ドナルド",
+        "translatorNames": "服部幸三・戸口幸策",
+        "title": "西洋音楽史",
+        "publisher": "音楽之友社",
+        "year": 1969,
+        "originalTitle": "A History",
+        "originalPublisherLocation": "New York",
+        "originalPublisher": "Norton",
+        "originalYear": 1960
+      },
+      "problems": {}
+    },
+    {
+      "id": "v14",
+      "reference": "ボナー、ジェームズ、服部幸三・戸口幸策訳『T』、P、1970年。(ボナー, ジェームズ. *O*. L: OP, 1965.)",
+      "citation": "(ボナー　1970(1965):５)",
+      "referenceWithSuffix": "ボナー、ジェームズ、服部幸三・戸口幸策訳『T』、P、1970年。(ボナー, ジェームズ. *O*. L: OP, 1965.)",
+      "citationWithSuffix": "(ボナー　1970(1965))",
+      "sortReading": "ボナー",
+      "readingMissing": true,
+      "suffixGroup": "ボナー_1970",
+      "sanitized": {
+        "id": "v14",
+        "type": "translation",
+        "originalAuthors": [
+          {
+            "lastName": "ボナー",
+            "firstName": "ジェームズ",
+            "reading": ""
+          }
+        ],
+        "translators": "服部幸三・戸口幸策",
+        "title": "T",
+        "publisher": "P",
+        "year": 1970,
+        "originalTitle": "O",
+        "originalPublisherLocation": "L",
+        "originalPublisher": "OP",
+        "originalYear": 1965
+      },
+      "problems": {
+        "translators.0.firstName": "訳者の名は必須項目です。姓の欄に氏名がまとめて入っている場合は、姓と名に分けて入力してください",
+        "translators.1.firstName": "訳者の名は必須項目です。姓の欄に氏名がまとめて入っている場合は、姓と名に分けて入力してください"
+      }
+    },
+    {
+      "id": "v15",
+      "reference": "皆川達夫「グレゴリオ聖歌」『音楽大事典』第２巻、平凡社、1982年、700〜701頁。",
+      "citation": "(皆川　1982:５)",
+      "referenceWithSuffix": "皆川達夫「グレゴリオ聖歌」『音楽大事典』第２巻、平凡社、1982年a、700〜701頁。",
+      "citationWithSuffix": "(皆川　1982a)",
+      "sortReading": "皆川",
+      "readingMissing": true,
+      "suffixGroup": "皆川_1982",
+      "sanitized": {
+        "id": "v15",
+        "type": "dictionary",
+        "authors": [
+          {
+            "lastName": "皆川",
+            "firstName": "達夫",
+            "reading": ""
+          }
+        ],
+        "title": "グレゴリオ聖歌",
+        "dictionaryTitle": "音楽大事典",
+        "volume": "第2巻",
+        "publisher": "平凡社",
+        "year": 1982,
+        "pages": "700-701"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v16",
+      "reference": "皆川達夫「項目」『事典』第12巻、平凡社、1982年、７頁。",
+      "citation": "(皆川　1982:５)",
+      "referenceWithSuffix": "皆川達夫「項目」『事典』第12巻、平凡社、1982年b、７頁。",
+      "citationWithSuffix": "(皆川　1982b)",
+      "sortReading": "皆川",
+      "readingMissing": true,
+      "suffixGroup": "皆川_1982",
+      "sanitized": {
+        "id": "v16",
+        "type": "dictionary",
+        "authors": [
+          {
+            "lastName": "皆川",
+            "firstName": "達夫",
+            "reading": ""
+          }
+        ],
+        "title": "項目",
+        "dictionaryTitle": "事典",
+        "volume": 12,
+        "publisher": "平凡社",
+        "year": 1982,
+        "pages": "7"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v17",
+      "reference": "滝廉太郎 荒城の月 日本歌曲集 山田耕筰 東京:全音楽譜出版社 1990年",
+      "citation": "(滝廉太郎　1990:５)",
+      "referenceWithSuffix": "滝廉太郎 荒城の月 日本歌曲集 山田耕筰 東京:全音楽譜出版社 1990年",
+      "citationWithSuffix": "(滝廉太郎　1990)",
+      "sortReading": "たきれんたろう",
+      "readingMissing": false,
+      "suffixGroup": "滝廉太郎_1990",
+      "sanitized": {
+        "id": "v17",
+        "type": "score-domestic",
+        "composer": "滝廉太郎",
+        "composerReading": "たきれんたろう",
+        "title": "荒城の月",
+        "collectionTitle": "日本歌曲集",
+        "editor": "山田耕筰",
+        "publisherLocation": "東京",
+        "publisher": "全音楽譜出版社",
+        "year": 1990
+      },
+      "problems": {}
+    },
+    {
+      "id": "v18",
+      "reference": "Bach, J. S. Partita Werke. Ed. X. BA 5116. Kassel: Bärenreiter, 1958",
+      "citation": "(Bach, J. S.　1958:5)",
+      "referenceWithSuffix": "Bach, J. S. Partita Werke. Ed. X. BA 5116. Kassel: Bärenreiter, 1958",
+      "citationWithSuffix": "(Bach, J. S.　1958)",
+      "sortReading": "Bach, J. S.",
+      "readingMissing": false,
+      "suffixGroup": "Bach, J. S._1958",
+      "sanitized": {
+        "id": "v18",
+        "type": "score-foreign",
+        "composer": "Bach, J. S.",
+        "title": "Partita",
+        "collectionTitle": "Werke",
+        "editor": "Ed. X",
+        "catalogNumber": "BA 5116",
+        "publisherLocation": "Kassel",
+        "publisher": "Bärenreiter",
+        "year": 1958
+      },
+      "problems": {}
+    },
+    {
+      "id": "v19",
+      "reference": "文化庁webサイト 「文化芸術」 https://www.bunka.go.jp/ (2020年2月11日閲覧)",
+      "citation": "(文化庁webページ)",
+      "referenceWithSuffix": "文化庁webサイト 「文化芸術」 https://www.bunka.go.jp/ (2020年2月11日閲覧)a",
+      "citationWithSuffix": "(文化庁webページ a)",
+      "sortReading": "ぶんかちょう",
+      "readingMissing": false,
+      "suffixGroup": "文化庁_",
+      "sanitized": {
+        "id": "v19",
+        "type": "website",
+        "organization": "文化庁",
+        "organizationReading": "ぶんかちょう",
+        "title": "文化芸術",
+        "url": "https://www.bunka.go.jp/",
+        "accessDate": "2020-02-11"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v20",
+      "reference": "文化庁webサイト 「別ページ」 https://www.bunka.go.jp/a (2021年12月1日閲覧)b",
+      "citation": "(文化庁webページ b)",
+      "referenceWithSuffix": "文化庁webサイト 「別ページ」 https://www.bunka.go.jp/a (2021年12月1日閲覧)b",
+      "citationWithSuffix": "(文化庁webページ b)",
+      "sortReading": "ぶんかちょう",
+      "readingMissing": false,
+      "suffixGroup": "文化庁_",
+      "sanitized": {
+        "id": "v20",
+        "type": "website",
+        "organization": "文化庁",
+        "title": "別ページ",
+        "url": "https://www.bunka.go.jp/a",
+        "accessDate": "2021-12-01",
+        "yearSuffix": "b"
+      },
+      "problems": {}
+    },
+    {
+      "id": "v21",
+      "reference": "武満徹作曲《ノヴェンバー・ステップス》 小澤征爾演奏、RCA: BVCC-1(CD)、トラック３、1967年録音・1990年発売。",
+      "citation": "(武満徹　1990:５)",
+      "referenceWithSuffix": "武満徹作曲《ノヴェンバー・ステップス》 小澤征爾演奏、RCA: BVCC-1(CD)、トラック３、1967年録音・1990年a発売。",
+      "citationWithSuffix": "(武満徹　1990a)",
+      "sortReading": "武満徹",
+      "readingMissing": true,
+      "suffixGroup": "武満徹_1990",
+      "sanitized": {
+        "id": "v21",
+        "type": "audiovisual",
+        "composer": "武満徹",
+        "title": "ノヴェンバー・ステップス",
+        "performers": "小澤征爾",
+        "label": "RCA",
+        "catalogNumber": "BVCC-1",
+        "mediaType": "CD",
+        "trackNumber": "3",
+        "recordingYear": 1967,
+        "releaseYear": 1990
+      },
+      "problems": {}
+    },
+    {
+      "id": "v22",
+      "reference": "武満徹作曲《弦楽のためのレクイエム》 岩城宏之演奏、Denon: COCO-1(CD)、1990年発売。",
+      "citation": "(武満徹　1990:５)",
+      "referenceWithSuffix": "武満徹作曲《弦楽のためのレクイエム》 岩城宏之演奏、Denon: COCO-1(CD)、1990年b発売。",
+      "citationWithSuffix": "(武満徹　1990b)",
+      "sortReading": "武満徹",
+      "readingMissing": true,
+      "suffixGroup": "武満徹_1990",
+      "sanitized": {
+        "id": "v22",
+        "type": "audiovisual",
+        "composer": "武満徹",
+        "title": "弦楽のためのレクイエム",
+        "performers": "岩城宏之",
+        "label": "Denon",
+        "catalogNumber": "COCO-1",
+        "mediaType": "CD",
+        "releaseYear": 1990
+      },
+      "problems": {}
+    },
+    {
+      "id": "v23",
+      "reference": "山田耕筰『古い形式』P、1930年。",
+      "citation": "(山田　1930:５)",
+      "referenceWithSuffix": "山田耕筰『古い形式』P、1930年。",
+      "citationWithSuffix": "(山田　1930)",
+      "sortReading": "山田",
+      "readingMissing": true,
+      "suffixGroup": "山田_1930",
+      "sanitized": {
+        "id": "v23",
+        "authorLastName": "山田",
+        "authorFirstName": "耕筰",
+        "title": "古い形式",
+        "publisher": "P",
+        "year": 1930
+      },
+      "problems": {}
+    }
+  ]
+}

@@ -5,6 +5,8 @@ const PERSON_LIST_KEYS = ['authors', 'originalAuthors', 'originalAuthorsEnglish'
 const PERSON_FIELDS = ['lastName', 'firstName', 'reading'];
 // 訳者は、翻訳書では人の一覧、日本語書籍などでは文字列で持つ。一覧のときだけ人の一覧としてそろえる
 const isPersonList = (key, value) => PERSON_LIST_KEYS.includes(key) || (key === 'translators' && Array.isArray(value));
+// NaN・Infinity は保存すると null に変わり、読み直したときに内容が変わってしまう（出力にも「NaN」と出る）ため、有限の数だけを数として扱う
+const isFiniteNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 
 // 手で編集したJSONなどで、著者が文字列だったり項目がオブジェクトだったりしても画面が落ちないよう、
 // 画面が想定する形（著者は姓・名・読みの文字列を持つオブジェクトの配列、その他は文字か数）にそろえる
@@ -13,7 +15,7 @@ const toPerson = (person) => {
   if (!person || typeof person !== 'object') return null;
   return Object.fromEntries(PERSON_FIELDS.map(field => [
     field,
-    typeof person[field] === 'string' || typeof person[field] === 'number' ? String(person[field]) : ''
+    typeof person[field] === 'string' || isFiniteNumber(person[field]) ? String(person[field]) : ''
   ]));
 };
 
@@ -23,7 +25,7 @@ export const sanitizeReference = (reference) => {
   Object.entries(reference).forEach(([key, value]) => {
     if (isPersonList(key, value)) {
       sanitized[key] = (Array.isArray(value) ? value : [value]).map(toPerson).filter(Boolean);
-    } else if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    } else if (typeof value === 'string' || isFiniteNumber(value) || typeof value === 'boolean') {
       sanitized[key] = value;
     }
     // オブジェクト・配列など、どの入力欄にも当てはまらない値は持ち込まない
@@ -32,7 +34,8 @@ export const sanitizeReference = (reference) => {
   return sanitized;
 };
 
-export const isKnownReferenceType = (type) => Object.prototype.hasOwnProperty.call(REFERENCE_TYPES, type);
+// ["japanese-book"] のような配列も、キーとして文字列に直されると種類に一致してしまうため、文字列だけを受け付ける
+export const isKnownReferenceType = (type) => typeof type === 'string' && Object.prototype.hasOwnProperty.call(REFERENCE_TYPES, type);
 
 /**
  * 表示時に毎回計算し直す項目（a,b,cのサフィックス）を取り除く
@@ -246,12 +249,16 @@ const restoresLostTranslators = (existing, imported) =>
  */
 export const planImport = (existingReferences, importedData, createId) => {
   const result = { next: [...existingReferences], added: 0, updated: 0, unchanged: 0, duplicates: 0, invalid: 0 };
+  // 文献の配列でないファイルを渡されても落ちないようにする（登録済みの文献はそのまま）
+  if (!Array.isArray(importedData)) return result;
   // 同じファイルの中で同じIDが使われていても、別の文献として扱う（後ろのものが消えないように）
   const idsInFile = new Set();
   const withUniqueIds = importedData.map(ref => {
     if (!ref || typeof ref !== 'object') return ref;
     const id = ref.id ? String(ref.id) : '';
-    const uniqueId = id && !idsInFile.has(id) ? id : createId();
+    let uniqueId = id && !idsInFile.has(id) ? id : createId();
+    // 新しく作ったIDが、ファイルの前のほうに書かれていたIDと重なると、重複として黙って消えてしまうため作り直す
+    while (idsInFile.has(uniqueId)) uniqueId = createId();
     idsInFile.add(uniqueId);
     return { ...ref, id: uniqueId };
   });

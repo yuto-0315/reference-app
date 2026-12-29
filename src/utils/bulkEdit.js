@@ -1,11 +1,14 @@
 // 複数の文献をまとめて書き換えるための処理（画面から切り離して、結果を確かめやすくしている）
-import { getReferenceTypeFields } from './formatters';
+import { getReferenceTypeFields, toText } from './formatters';
 
 // 団体名に読み仮名を持つ種類と、読み仮名で並べ替える著者の項目
 const ORGANIZATION_TYPES = ['organization-book', 'website'];
 const PERSON_FIELDS = ['authors', 'originalAuthors'];
 
-const personName = (person) => `${(person.lastName || '').trim()} ${(person.firstName || '').trim()}`.trim();
+// 手で編集したJSONなどで、人の一覧に null や数が混じっていても落ちないよう、人の形のものだけを見る
+const isPerson = (person) => Boolean(person) && typeof person === 'object';
+
+const personName = (person) => `${toText(person.lastName).trim()} ${toText(person.firstName).trim()}`.trim();
 
 // 名前ごとに、出てくる文献の数と登録済みの読み仮名をまとめる
 export const collectReadingGroups = (references) => {
@@ -14,7 +17,7 @@ export const collectReadingGroups = (references) => {
     if (!groups.has(key)) groups.set(key, { key, kind, name, referenceIds: new Set(), readingCounts: new Map(), missingCount: 0 });
     const group = groups.get(key);
     group.referenceIds.add(referenceId);
-    const trimmedReading = (reading || '').trim();
+    const trimmedReading = toText(reading).trim();
     if (trimmedReading) {
       group.readingCounts.set(trimmedReading, (group.readingCounts.get(trimmedReading) || 0) + 1);
     } else {
@@ -23,12 +26,12 @@ export const collectReadingGroups = (references) => {
   };
 
   references.forEach(ref => {
-    if (ORGANIZATION_TYPES.includes(ref.type) && (ref.organization || '').trim()) {
-      const name = ref.organization.trim();
+    if (ORGANIZATION_TYPES.includes(ref.type) && toText(ref.organization).trim()) {
+      const name = toText(ref.organization).trim();
       addOccurrence(`organization:${name}`, 'organization', name, ref.organizationReading, ref.id);
     }
     PERSON_FIELDS.forEach(field => {
-      (Array.isArray(ref[field]) ? ref[field] : []).forEach(person => {
+      (Array.isArray(ref[field]) ? ref[field] : []).filter(isPerson).forEach(person => {
         const name = personName(person);
         if (name) addOccurrence(`person:${name}`, 'person', name, person.reading, ref.id);
       });
@@ -55,7 +58,7 @@ export const applyReadings = (references, readingByKey, updatedAt) => references
   let changed = false;
   const next = { ...ref };
 
-  const organizationReading = ORGANIZATION_TYPES.includes(ref.type) && readingByKey[`organization:${(ref.organization || '').trim()}`];
+  const organizationReading = ORGANIZATION_TYPES.includes(ref.type) && readingByKey[`organization:${toText(ref.organization).trim()}`];
   if (organizationReading && ref.organizationReading !== organizationReading) {
     next.organizationReading = organizationReading;
     changed = true;
@@ -64,6 +67,7 @@ export const applyReadings = (references, readingByKey, updatedAt) => references
   PERSON_FIELDS.forEach(field => {
     if (!Array.isArray(ref[field])) return;
     next[field] = ref[field].map(person => {
+      if (!isPerson(person)) return person;
       const reading = readingByKey[`person:${personName(person)}`];
       if (!reading || person.reading === reading) return person;
       changed = true;
