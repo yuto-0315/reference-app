@@ -11,6 +11,20 @@ const yearOf = (reference) => {
   return Number.isFinite(year) && year > 0 ? year : null;
 };
 
+// localeCompare(b, 'ja') と同じ比べ方を使い回す（呼ぶたびに用意し直すと、件数が多いときに遅くなるため）
+const jaCollator = new Intl.Collator('ja');
+
+// 整形した1行は、文献と a,b,c が変わらない限り同じなので覚えておく。
+// チェックを1つ変えるたびに、チェック済みの全件を整形し直さないようにする
+const formattedCache = new WeakMap();
+const formatWithSuffix = (reference, yearSuffix) => {
+  const cached = formattedCache.get(reference);
+  if (cached && cached.yearSuffix === yearSuffix) return cached.text;
+  const text = formatReference({ ...migrateReferenceData(reference), yearSuffix });
+  formattedCache.set(reference, { yearSuffix, text });
+  return text;
+};
+
 // 提出用の参考文献一覧の並べ方（書き方の決まりで、著者名の五十音順か出版年の古い順のどちらかに統一する）
 const ORDER_OPTIONS = [['author', '著者名順'], ['year', '出版年順']];
 
@@ -27,34 +41,43 @@ const PreviewSection = ({ references, checkedReferences, onCopy }) => {
   );
   const readingLookup = useMemo(() => buildSortReadingLookup(references), [references]);
   // 削除・クリーンアップで消えた文献のIDがチェック状態に残っていても数えない
-  const checkedList = references.filter(ref => checkedReferences.has(ref.id)).map(migrateReferenceData);
+  const checkedOriginals = useMemo(() => references.filter(ref => checkedReferences.has(ref.id)), [references, checkedReferences]);
+  const checkedList = useMemo(() => checkedOriginals.map(migrateReferenceData), [checkedOriginals]);
   const checkedCount = checkedList.length;
 
-  const sortedReferences = [...checkedList].sort((a, b) => {
-    const yearA = yearOf(a);
-    const yearB = yearOf(b);
-    const compareYear = () => (yearA ?? 0) - (yearB ?? 0);
-    const compareReading = () => getSortReading(a, readingLookup).localeCompare(getSortReading(b, readingLookup), 'ja');
-    if (order === 'year') {
-      if ((yearA === null) !== (yearB === null)) return yearA === null ? 1 : -1;
-      // 年が同じ場合は著者名で比べる
-      return compareYear() || compareReading();
-    }
-    // 著者名が同じ場合は出版年で比べる
-    return compareReading() || compareYear();
-  });
-
-  const referenceListText = sortedReferences
-    .map(ref => formatReference({ ...ref, yearSuffix: suffixById.get(ref.id) || '' }))
-    .join('\n');
+  // 出力欄より上の一覧やお知らせが変わるたびに、並べ替えと整形をし直さないよう、チェックや並び順が変わったときだけ作る
+  const referenceListText = useMemo(() => {
+    const originalById = new Map(checkedOriginals.map(ref => [ref.id, ref]));
+    // 比べる値は先に1回ずつ求めておく（並べ替えの比較のたびに読み仮名を探し直さないように）
+    const keyed = checkedList.map(ref => ({ ref, year: yearOf(ref), reading: getSortReading(ref, readingLookup) }));
+    keyed.sort((a, b) => {
+      const compareYear = () => (a.year ?? 0) - (b.year ?? 0);
+      const compareReading = () => jaCollator.compare(a.reading, b.reading);
+      if (order === 'year') {
+        if ((a.year === null) !== (b.year === null)) return a.year === null ? 1 : -1;
+        // 年が同じ場合は著者名で比べる
+        return compareYear() || compareReading();
+      }
+      // 著者名が同じ場合は出版年で比べる
+      return compareReading() || compareYear();
+    });
+    return keyed
+      .map(({ ref }) => formatWithSuffix(originalById.get(ref.id), suffixById.get(ref.id) || ''))
+      .join('\n');
+  }, [checkedOriginals, checkedList, order, readingLookup, suffixById]);
 
   // 提出前に気づきたいこと：読み仮名がなく五十音順に並ばない文献と、a・b の組の一部だけを選んでいる文献
-  const missingReadingCount = checkedList.filter(ref => isSortReadingMissing(ref, readingLookup)).length;
-  const checkedIds = new Set(checkedList.map(ref => ref.id));
-  const partialSuffixCount = references.filter(ref =>
-    suffixById.get(ref.id) && !checkedIds.has(ref.id)
-    && checkedList.some(checked => suffixById.get(checked.id) && getYearSuffixGroupKey(checked) === getYearSuffixGroupKey(ref))
-  ).length;
+  const { missingReadingCount, partialSuffixCount } = useMemo(() => {
+    const checkedIds = new Set(checkedList.map(ref => ref.id));
+    // チェックした文献のうち a,b を付けた文献の組。組ごとに1回だけ調べる（全件×チェック数の比較をしない）
+    const checkedGroups = new Set(checkedList.filter(ref => suffixById.get(ref.id)).map(getYearSuffixGroupKey));
+    return {
+      missingReadingCount: checkedList.filter(ref => isSortReadingMissing(ref, readingLookup)).length,
+      partialSuffixCount: checkedGroups.size === 0 ? 0 : references.filter(ref =>
+        suffixById.get(ref.id) && !checkedIds.has(ref.id) && checkedGroups.has(getYearSuffixGroupKey(ref))
+      ).length
+    };
+  }, [references, checkedList, readingLookup, suffixById]);
   const showMissingReading = missingReadingCount > 0 && order === 'author';
 
   const renderBody = () => {

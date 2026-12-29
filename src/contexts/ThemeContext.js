@@ -1,10 +1,16 @@
 import React, { createContext, useContext, useState, useLayoutEffect } from 'react';
 import { themes, THEME_GROUPS, THEME_STORAGE_KEY, DEFAULT_THEME_KEY, LEGACY_THEME_KEYS } from '../utils/themes';
 
+// 「toString」「__proto__」のような値が保存されていると、themes[key] がオブジェクトの組み込みの値を返し、
+// 色の設定がなくて画面全体が落ちる。自前で定義したテーマだけを使う
+const isOwnKey = (object, key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(object, key);
+const isUsableTheme = (key) => isOwnKey(themes, key) && Boolean(themes[key]?.colors);
+
 // 整理前の旧テーマが保存されていれば近い色のテーマに読み替え、不明なら既定のテーマにする
 const resolveThemeKey = (savedKey) => {
-  if (themes[savedKey]) return savedKey;
-  return LEGACY_THEME_KEYS[savedKey] || DEFAULT_THEME_KEY;
+  if (isUsableTheme(savedKey)) return savedKey;
+  const legacyKey = isOwnKey(LEGACY_THEME_KEYS, savedKey) ? LEGACY_THEME_KEYS[savedKey] : null;
+  return isUsableTheme(legacyKey) ? legacyKey : DEFAULT_THEME_KEY;
 };
 
 // プライベートブラウズなどでストレージが使えなくても、アプリ全体を止めない
@@ -65,7 +71,7 @@ export const ThemeProvider = ({ children }) => {
   }, [currentTheme]);
 
   const switchTheme = (themeName) => {
-    if (themes[themeName]) {
+    if (isUsableTheme(themeName)) {
       setCurrentTheme(themeName);
     }
   };

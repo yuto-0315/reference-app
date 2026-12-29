@@ -224,3 +224,31 @@
     box-shadow: inset 0 -3px 0 var(--color-text-primary);
   }
 }
+
+/* --- 表示できなかった画面の代わりの案内・自分でコピーするための画面 --- */
+.local-error-dialog,
+.manual-copy-modal {
+  max-width: 560px;
+}
+
+.local-error-dialog .modal-body p,
+.manual-copy-modal .modal-body p {
+  margin: 0;
+  color: var(--color-text-onSurface);
+  line-height: 1.7;
+}
+
+.manual-copy-text {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-text-onSurface);
+  background: var(--color-surface);
+  resize: vertical;
+}

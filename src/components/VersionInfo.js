@@ -4,6 +4,7 @@ import UpdateGuideModal from './UpdateGuideModal';
 import ChangelogModal, { formatReleaseDate } from './ChangelogModal';
 import { CHANGELOG } from '../utils/changelog';
 import { History } from 'lucide-react';
+import { LocalErrorBoundary } from './ErrorBoundary';
 
 const STORAGE_KEY = 'referenceApp:lastSeenVersion';
 
@@ -60,11 +61,17 @@ const VersionInfo = () => {
         </button>
       </div>
       
-      <UpdateGuideModal
-        isOpen={showChangelog}
-        onClose={handleClose}
-      />
-      {showHistory && <ChangelogModal onClose={() => setShowHistory(false)} />}
+      {/* お知らせや変更履歴が表示できなくても、アプリの作業は続けられるようにする */}
+      {showChangelog && (
+        <LocalErrorBoundary label="アップデートのお知らせ" onClose={handleClose}>
+          <UpdateGuideModal isOpen onClose={handleClose} />
+        </LocalErrorBoundary>
+      )}
+      {showHistory && (
+        <LocalErrorBoundary label="変更履歴" onClose={() => setShowHistory(false)}>
+          <ChangelogModal onClose={() => setShowHistory(false)} />
+        </LocalErrorBoundary>
+      )}
     </>
   );
 };

@@ -344,3 +344,15 @@
   white-space: nowrap;
 }
 
+
+/* 件数が多いときに、一覧の続きを表示するボタン */
+.table-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
