@@ -2,7 +2,7 @@
 // Usage: node scripts/parse_ndl.js /tmp/ndl.xml
 const fs = require('fs');
 const path = require('path');
-const { DOMParser } = require('xmldom');
+const { DOMParser } = require('@xmldom/xmldom');
 
 function text(node) {
   return node && node.textContent ? node.textContent.trim() : '';

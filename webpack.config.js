@@ -59,6 +59,8 @@ module.exports = (env, argv) => {
     ],
     devServer: {
       static: path.join(__dirname, 'build'),
+      // 開発中のサーバーには、この PC からだけ接続できるようにする（同じネットワークの他の機器から開けないように）
+      host: 'localhost',
       port: 3000,
       open: true,
       hot: true,

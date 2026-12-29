@@ -19,22 +19,22 @@
         "lucide-react": "^1.57.0",
         "react": "^18.2.0",
         "react-dom": "^18.2.0",
-        "uuid": "^9.0.0"
+        "uuid": "^11.1.1"
     },
     "devDependencies": {
         "@babel/core": "^7.22.0",
         "@babel/preset-env": "^7.22.0",
         "@babel/preset-react": "^7.22.0",
+        "@xmldom/xmldom": "^0.9.12",
         "babel-loader": "^9.1.0",
         "css-loader": "^6.8.0",
         "html-webpack-plugin": "^5.5.0",
-        "puppeteer": "^24.18.0",
+        "puppeteer": "^26.3.0",
         "serve": "^14.2.0",
         "style-loader": "^3.3.0",
         "webpack": "^5.88.0",
         "webpack-cli": "^5.1.0",
-        "webpack-dev-server": "^4.15.0",
-        "xmldom": "^0.6.0"
+        "webpack-dev-server": "^5.2.7"
     },
     "keywords": [
         "reference",
