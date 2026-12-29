@@ -31,7 +31,7 @@ const SearchResultsModal = ({ isOpen, onClose, results, onSelect, selectingResul
                         disabled={Boolean(selectingResult)}
                       >
                         <strong>{item.title}</strong>
-                        <p className="search-result-meta">{item.authors?.join(', ')}</p>
+                        <p className="search-result-meta">{Array.isArray(item.authors) ? item.authors.join(', ') : String(item.authors || '')}</p>
                         <p className="search-result-meta"><em>{item.journal}</em>{item.year ? `, ${item.year}` : ''}</p>
                         {isSelecting && (
                           <p className="search-result-loading" role="status">

@@ -15,8 +15,13 @@ import { readLastBackup, saveLastBackup, fingerprintReferences } from './utils/b
 import FormatGuideModal from './components/FormatGuideModal';
 import Toast from './components/Toast';
 import VersionInfo from './components/VersionInfo';
+import ManualCopyDialog from './components/ManualCopyDialog';
+import { LocalErrorBoundary } from './components/ErrorBoundary';
+import { copyText } from './utils/clipboard';
+import { mergeWithStoredText } from './utils/storageSync';
+import { findDuplicateCached, warmDuplicateLookup } from './utils/duplicateLookup';
 import {
-  loadFromStorage, readStoredReferences, saveToStorage, findDuplicate, validateAndCleanData, stripComputedFields,
+  readStoredReferences, saveToStorage, validateAndCleanData, stripComputedFields,
   planImport, createUndo, removeContentDuplicates, CORRUPT_BACKUP_SUFFIX
 } from './utils/dataUtils';
 import { BookOpenText, Library, X } from 'lucide-react';
@@ -45,6 +50,22 @@ const downloadText = (text, fileName) => {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 };
+
+// 保存されている文字列をそのまま読む（保存領域を使えない設定のブラウザでは undefined）
+const readStoredText = () => {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    return undefined;
+  }
+};
+
+// 読み込めるファイルの大きさの上限。ブラウザの保存領域（localStorage）は多くのブラウザで約5MBまでなので、
+// これより大きいファイルは読み込んでも保存しきれない。文献1件は0.5〜1KBほどで5000件以上に当たり、
+// 卒業論文の文献数（多くても数百件）を大きく超えるため、別のファイル（PDFや画像など）を選んだとみなす
+const MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024;
+const formatMegabytes = (bytes) => (bytes / 1024 / 1024).toFixed(1);
+
 const ALERT_DURATION_MS = 3000;
 // 更新した行の強調は、移動して目で探し当てるのに十分で、作業の邪魔にならない長さにする
 const RECENT_HIGHLIGHT_MS = 2500;
@@ -52,8 +73,15 @@ const RECENT_HIGHLIGHT_MS = 2500;
 function App() {
   // ローカルストレージから自動読み込み（重複除去付き）
   // 初回描画前に読み込むことで、空配列で保存データを上書きする余地をなくす
-  const [initialStorage] = useState(() => readStoredReferences(STORAGE_KEY));
+  const [initialStorage] = useState(() => ({ ...readStoredReferences(STORAGE_KEY), text: readStoredText() }));
   const [references, setReferences] = useState(initialStorage.references);
+  // ファイルの読み込みなど、待ってから一覧を書き換える処理が、待つ前の古い一覧で上書きしないよう最新の一覧を持つ
+  const referencesRef = useRef(references);
+  referencesRef.current = references;
+  // このタブが最後に保存した（または読み込んだ）文字列。別のタブが保存したかどうかを、これと比べて見分ける
+  const lastSyncedTextRef = useRef(initialStorage.text);
+  // コピーできない環境で、自分で選んでコピーしてもらう文字
+  const [manualCopyText, setManualCopyText] = useState(null);
   const [selectedReference, setSelectedReference] = useState(null);
   const [alert, setAlert] = useState(null);
   // 同じ文言のコピーが続いても毎回表示し直せるよう、表示ごとに id を振る
@@ -80,7 +108,19 @@ function App() {
   // 自動保存（ローカルストレージ）- 重複除去付き
   // 0件も保存しないと、最後の1件を削除しても再読み込みで復活してしまう
   useEffect(() => {
+    // 別のタブが保存した内容をこのタブがまだ読み込んでいないうちに保存すると、その変更を消してしまう。
+    // 最後に読み書きしたときから保存内容が変わっていたら、先に合わせてから（次の描画で）保存する
+    const storedText = readStoredText();
+    if (storedText !== undefined && storedText !== lastSyncedTextRef.current) {
+      const merged = mergeWithStoredText(references, lastSyncedTextRef.current, storedText);
+      if (merged) {
+        lastSyncedTextRef.current = storedText;
+        setReferences(merged);
+        return;
+      }
+    }
     const saved = saveToStorage(STORAGE_KEY, references);
+    if (saved) lastSyncedTextRef.current = readStoredText();
     // 保存できないまま作業を続けると、閉じたときに入力がすべて消えるため、すぐに知らせてファイルへの保存を促す
     if (!saved && !saveFailedRef.current) {
       showAlert(
@@ -131,7 +171,12 @@ function App() {
     const handleStorageChange = (event) => {
       // key が null のときは、別のタブで保存データ全体が消された
       if (event.key !== null && event.key !== STORAGE_KEY) return;
-      setReferences(loadFromStorage(STORAGE_KEY));
+      const storedText = readStoredText();
+      if (storedText === undefined || storedText === lastSyncedTextRef.current) return;
+      const baseText = lastSyncedTextRef.current;
+      lastSyncedTextRef.current = storedText;
+      // 保存に失敗してこのタブにだけ残っている変更があっても消さないよう、置き換えずに合わせる
+      setReferences(current => mergeWithStoredText(current, baseText, storedText) || current);
       if (event.key === null) setCheckedReferences(new Set());
     };
     window.addEventListener('storage', handleStorageChange);
@@ -150,7 +195,7 @@ function App() {
 
     // 重複チェック（内容ベース）。入力画面の中に、どの文献と同じなのかを出して、入力内容を残す
     // （画面の外のお知らせは入力画面の後ろに隠れ、キーボードでも届かないため）
-    const duplicate = findDuplicate(references, newReference);
+    const duplicate = findDuplicateCached(references, newReference);
     if (duplicate) {
       return `「${duplicate.title || '（タイトルなし）'}」と同じ内容の文献がすでに登録されているため、追加できません。違うところを直すか、キャンセルしてください。`;
     }
@@ -167,6 +212,13 @@ function App() {
     return true;
   };
 
+  // 入力している間に、二重登録の確認に使う全件の整形を済ませておく（文献が多いと「追加」を押してから待たされるため）
+  const isAddDialogOpen = Boolean(addDialog);
+  useEffect(() => {
+    if (!isAddDialogOpen) return undefined;
+    return warmDuplicateLookup(referencesRef.current);
+  }, [isAddDialogOpen]);
+
   // すでに開いていれば、書きかけを消さないようそのままにする。
   // お知らせの「続けて追加」から開いたときは、そのボタンが消えるため、閉じたあとは「文献を追加」へ戻す
   const openAddDialog = () => {
@@ -175,6 +227,30 @@ function App() {
   };
 
   const updateReference = (id, referenceData) => {
+    const current = references.find(ref => ref.id === id);
+    // 編集している間に別のタブで削除されていたら、直した内容を捨てずに追加し直す
+    if (!current) {
+      const now = new Date().toISOString();
+      const restored = { ...stripComputedFields(referenceData), id, createdAt: referenceData.createdAt || now, updatedAt: now };
+      const { cleaned } = validateAndCleanData([...references, restored]);
+      const undo = createUndo(references, cleaned);
+      setReferences(cleaned);
+      setSelectedReference(null);
+      showAlert('この文献は別のタブで削除されていたため、編集した内容で追加し直しました', 'warning', {
+        label: '元に戻す',
+        onClick: () => {
+          setReferences(undo);
+          showAlert('追加し直す前に戻しました', 'info');
+        }
+      });
+      returnToRow(id);
+      return true;
+    }
+    // 編集している間に別のタブで同じ文献が更新されていたら、黙って上書きしない
+    if (selectedReference && selectedReference.id === id && current.updatedAt !== selectedReference.updatedAt
+      && !window.confirm('この文献は別のタブで更新されています。この画面の内容で上書きしますか？')) {
+      return '保存していません。別のタブで更新された内容を見るには、この画面を閉じて開き直してください。';
+    }
     // 統合ではなく置き換える。編集中に種類を変えたとき、前の種類の項目（著者・ページなど）が
     // 画面からは消えたのにデータに残り、引用に混ざってしまうため（フォームには元の文献の全項目が入っている）
     const updated = references.map(ref =>
@@ -195,6 +271,7 @@ function App() {
       }
     });
     returnToRow(id);
+    return true;
   };
 
   // 似た文献（同じ本の別の巻など）を、元の文献の内容から作り始められるようにする
@@ -281,41 +358,74 @@ function App() {
   };
 
   const importFromJSON = (event) => {
-    const file = event.target.files[0];
+    const file = event.target.files?.[0];
+    // 同じファイルを選び直しても読み込めるよう、どの結果でも先に選択を空にしておく
+    event.target.value = '';
     if (!file) return;
+    if (file.size === 0) {
+      showAlert('ファイルが空です。「ファイルに保存」で保存したファイルを選んでください', 'error');
+      return;
+    }
+    if (file.size > MAX_IMPORT_FILE_BYTES) {
+      showAlert(
+        `ファイルが大きすぎるため読み込めません（${formatMegabytes(file.size)}MB、上限は${formatMegabytes(MAX_IMPORT_FILE_BYTES)}MB）。「ファイルに保存」で保存したファイルを選んでください`,
+        'error'
+      );
+      return;
+    }
 
     const reader = new FileReader();
+    const showReadError = () => showAlert('ファイルを読み込めませんでした。登録済みの文献は変わっていません。もう一度選び直してください', 'error');
     reader.onload = (e) => {
-      let importedData;
+      // 想定外の内容で処理の途中に失敗しても、登録済みの文献には手を付けない（書き換えは最後の1回だけ）
       try {
-        importedData = JSON.parse(e.target.result);
+        importParsedText(String(e.target.result ?? ''));
       } catch (error) {
-        showAlert('JSONファイルとして読み込めませんでした。このアプリの「ファイルに保存」で保存したファイルを選んでください', 'error');
-        return;
+        showReadError();
       }
-      if (!Array.isArray(importedData)) {
-        showAlert('このアプリの文献データではないようです。「ファイルに保存」で保存したファイルを選んでください', 'error');
-        return;
-      }
-
-      const plan = planImport(references, importedData, uuidv4);
-      // 取り込まなかった件数も、最後のお知らせ1つにまとめて伝える（途中のお知らせはすぐ上書きされて読めないため）
-      const notes = [];
-      if (plan.updated > 0) notes.push(`${plan.updated}件を新しい内容に更新`);
-      if (plan.unchanged > 0) notes.push(`${plan.unchanged}件は登録済みの内容と同じか古いため変更なし`);
-      if (plan.duplicates > 0) notes.push(`同じ内容の${plan.duplicates}件をスキップ`);
-      if (plan.invalid > 0) notes.push(`文献の種類がないなど読み込めないデータ${plan.invalid}件を除外`);
-      const notesText = notes.length > 0 ? `（${notes.join('、')}）` : '';
-
-      if (plan.added === 0 && plan.updated === 0) {
-        showAlert(`取り込める新しい文献はありませんでした${notesText}`, 'warning');
-        return;
-      }
-      replaceReferencesWithUndo(plan.next, `${plan.added}件の参考文献を追加しました${notesText}`, '読み込む前に戻しました');
     };
-    reader.onerror = () => showAlert('ファイルを読み込めませんでした。もう一度選び直してください', 'error');
-    reader.readAsText(file);
-    event.target.value = ''; // ファイル選択をリセット
+    reader.onerror = showReadError;
+    reader.onabort = showReadError;
+    try {
+      reader.readAsText(file);
+    } catch (error) {
+      showReadError();
+    }
+  };
+
+  const importParsedText = (text) => {
+    if (text.trim() === '') {
+      showAlert('ファイルが空です。「ファイルに保存」で保存したファイルを選んでください', 'error');
+      return;
+    }
+    let importedData;
+    try {
+      importedData = JSON.parse(text);
+    } catch (error) {
+      showAlert('JSONファイルとして読み込めませんでした。このアプリの「ファイルに保存」で保存したファイルを選んでください', 'error');
+      return;
+    }
+    if (!Array.isArray(importedData)) {
+      showAlert('このアプリの文献データではないようです。「ファイルに保存」で保存したファイルを選んでください', 'error');
+      return;
+    }
+
+    // 読み込みを待っている間に、追加や別のタブの変更があっても消さないよう、いまの一覧に合わせる
+    const baseReferences = referencesRef.current;
+    const plan = planImport(baseReferences, importedData, uuidv4);
+    // 取り込まなかった件数も、最後のお知らせ1つにまとめて伝える（途中のお知らせはすぐ上書きされて読めないため）
+    const notes = [];
+    if (plan.updated > 0) notes.push(`${plan.updated}件を新しい内容に更新`);
+    if (plan.unchanged > 0) notes.push(`${plan.unchanged}件は登録済みの内容と同じか古いため変更なし`);
+    if (plan.duplicates > 0) notes.push(`同じ内容の${plan.duplicates}件をスキップ`);
+    if (plan.invalid > 0) notes.push(`文献の種類がないなど読み込めないデータ${plan.invalid}件を除外`);
+    const notesText = notes.length > 0 ? `（${notes.join('、')}）` : '';
+
+    if (plan.added === 0 && plan.updated === 0) {
+      showAlert(`取り込める新しい文献はありませんでした${notesText}`, 'warning');
+      return;
+    }
+    replaceReferencesWithUndo(plan.next, `${plan.added}件の参考文献を追加しました${notesText}`, '読み込む前に戻しました', baseReferences);
   };
 
   const showAlert = (message, type, action = null) => {
@@ -347,12 +457,14 @@ function App() {
   // Toast側のタイマーがAppの再描画のたびにリセットされないよう、関数の同一性を保つ
   const closeToast = useCallback(() => setToast(null), []);
 
-  const copyToClipboard = (text, feedbackMessage) => {
-    navigator.clipboard.writeText(text).then(() => {
+  // どの方法でもコピーできない環境では、文字を表示して自分で選んでコピーできるようにする
+  const copyToClipboard = async (text, feedbackMessage) => {
+    const copied = await copyText(text);
+    if (copied) {
       setToast({ message: feedbackMessage, id: Date.now() });
-    }).catch(() => {
-      showAlert('コピーに失敗しました', 'error');
-    });
+      return;
+    }
+    setManualCopyText(text);
   };
 
   // 同じ文献の二重登録（参考文献一覧に同じ行が2回出るもの）と、読み込めないデータを取り除く
@@ -374,8 +486,8 @@ function App() {
 
   // まとめて書き換えたあとも「元に戻す」で前の状態に戻せるようにする（確認ダイアログの代わりに取り消せる安心感を出す）。
   // 戻すのは今回変えた文献だけにして、そのあと別のタブなどで加えた変更は残す
-  const replaceReferencesWithUndo = (nextReferences, message, undoneMessage = 'まとめて変更する前に戻しました') => {
-    const undo = createUndo(references, nextReferences);
+  const replaceReferencesWithUndo = (nextReferences, message, undoneMessage = 'まとめて変更する前に戻しました', baseReferences = references) => {
+    const undo = createUndo(baseReferences, nextReferences);
     setReferences(nextReferences);
     setBulkDialog(null);
     showAlert(message, 'success', {
@@ -404,6 +516,8 @@ function App() {
   const registerAiReferences = (newReferences) => {
     const now = new Date().toISOString();
     const added = newReferences.map(ref => ({ ...stripComputedFields(ref), id: uuidv4(), createdAt: now, updatedAt: now }));
+    // 登録する文献が1件もないとき（ボタンは押せないが念のため）、先頭の行へ移そうとして落ちないようにする
+    if (added.length === 0) return;
     replaceReferencesWithUndo([...references, ...added], `AIで読み取った${added.length}件の文献を追加しました`, '追加する前に戻しました');
     returnToRow(added[0].id);
   };
@@ -417,6 +531,15 @@ function App() {
       } else {
         newSet.add(referenceId);
       }
+      return newSet;
+    });
+  };
+
+  // 一覧の見出しのチェックで、表示中の文献をまとめてチェックする／外す
+  const setReferenceChecks = (ids, checked) => {
+    setCheckedReferences(prev => {
+      const newSet = new Set(prev);
+      ids.forEach(id => (checked ? newSet.add(id) : newSet.delete(id)));
       return newSet;
     });
   };
@@ -501,6 +624,8 @@ function App() {
       {/* 登録した文献の一覧を中心に置き、チェックした結果（提出用の参考文献一覧）をすぐ横に出す。
           チェックしながら結果を確かめられるよう、出力欄は画面をスクロールしても見える位置に留める */}
       <main className="workspace">
+        {/* 一覧が表示できなくても、ヘッダーの「ファイルに保存」でデータを持ち出せるよう、一覧だけで受け止める */}
+        <LocalErrorBoundary label="文献の一覧" resetKeys={[references]}>
         <ReferenceTable
           references={references}
           onAdd={openAddDialog}
@@ -511,6 +636,7 @@ function App() {
           onDelete={deleteReference}
           onCopy={copyToClipboard}
           onToggleCheck={toggleReferenceCheck}
+          onSetChecks={setReferenceChecks}
           checkedReferences={checkedReferences}
           onClearChecks={clearChecks}
           onBulkCheck={bulkCheckReferences}
@@ -518,17 +644,23 @@ function App() {
           onOpenBulkEdit={() => setBulkDialog('fields')}
           onShowOutput={showOutput}
         />
+        </LocalErrorBoundary>
 
         <aside className="output-pane preview-section" ref={previewSectionRef} aria-labelledby="output-title">
-          <PreviewSection
-            references={references}
-            checkedReferences={checkedReferences}
-            onCopy={copyToClipboard}
-          />
+          {/* 出力欄が表示できなくても、一覧での登録・編集は続けられるようにする。チェックや文献が変わったら表示し直す */}
+          <LocalErrorBoundary label="参考文献一覧の出力" resetKeys={[references, checkedReferences]}>
+            <PreviewSection
+              references={references}
+              checkedReferences={checkedReferences}
+              onCopy={copyToClipboard}
+            />
+          </LocalErrorBoundary>
         </aside>
       </main>
 
+      {/* 開いた画面が表示できなくても、その画面だけを閉じれば一覧とデータはそのまま使える */}
       {addDialog && (
+        <LocalErrorBoundary label="入力画面" onClose={() => setAddDialog(null)}>
         <ReferenceFormModal
           reference={addDialog.initialData}
           title="新しい参考文献を追加"
@@ -538,8 +670,10 @@ function App() {
           onSubmit={addReference}
           onClose={() => setAddDialog(null)}
         />
+        </LocalErrorBoundary>
       )}
       {selectedReference && (
+        <LocalErrorBoundary label="編集画面" onClose={() => setSelectedReference(null)}>
         <ReferenceFormModal
           reference={selectedReference}
           title="参考文献を編集"
@@ -549,19 +683,26 @@ function App() {
           onSubmit={(data) => updateReference(selectedReference.id, data)}
           onClose={() => setSelectedReference(null)}
         />
+        </LocalErrorBoundary>
       )}
       {bulkDialog === 'reading' && (
-        <ReadingBulkModal references={references} onSave={saveBulkReadings} onClose={() => setBulkDialog(null)} />
+        <LocalErrorBoundary label="読み仮名の登録画面" onClose={() => setBulkDialog(null)}>
+          <ReadingBulkModal references={references} onSave={saveBulkReadings} onClose={() => setBulkDialog(null)} />
+        </LocalErrorBoundary>
       )}
       {bulkDialog === 'ai' && (
-        <AiImportModal references={references} onRegister={registerAiReferences} onClose={() => setBulkDialog(null)} />
+        <LocalErrorBoundary label="AIで読み取る画面" onClose={() => setBulkDialog(null)}>
+          <AiImportModal references={references} onRegister={registerAiReferences} onClose={() => setBulkDialog(null)} />
+        </LocalErrorBoundary>
       )}
       {bulkDialog === 'fields' && (
-        <BulkEditModal
-          references={references.filter(ref => checkedReferences.has(ref.id))}
-          onSave={saveBulkField}
-          onClose={() => setBulkDialog(null)}
-        />
+        <LocalErrorBoundary label="まとめて編集する画面" onClose={() => setBulkDialog(null)}>
+          <BulkEditModal
+            references={references.filter(ref => checkedReferences.has(ref.id))}
+            onSave={saveBulkField}
+            onClose={() => setBulkDialog(null)}
+          />
+        </LocalErrorBoundary>
       )}
 
       {/* 出典は毎回読む情報ではないため、ヘッダーではなくページの下にまとめる */}
@@ -577,10 +718,15 @@ function App() {
         </p>
       </footer>
 
-      <FormatGuideModal
-        isOpen={showFormatGuide}
-        onClose={() => setShowFormatGuide(false)}
-      />
+      {showFormatGuide && (
+        <LocalErrorBoundary label="書き方ガイド" onClose={() => setShowFormatGuide(false)}>
+          <FormatGuideModal isOpen onClose={() => setShowFormatGuide(false)} />
+        </LocalErrorBoundary>
+      )}
+
+      {manualCopyText !== null && (
+        <ManualCopyDialog text={manualCopyText} onClose={() => setManualCopyText(null)} />
+      )}
 
       {/* key が変わると作り直されるので、前のトーストのフェードアウト用タイマーも残らない */}
       <Toast

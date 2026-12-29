@@ -32,6 +32,8 @@
 
 ### 開発環境での実行
 
+Node.js 22 以降が必要です（テストで `node --test --import` を使うため）。
+
 1. 依存関係のインストール:
 ```bash
 npm install

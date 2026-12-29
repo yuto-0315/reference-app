@@ -25,7 +25,8 @@ export const convertReferenceType = (data, newType) => {
   const firstAuthor = (Array.isArray(data.authors) ? data.authors : []).find(person => personFullName(person));
   if (ORGANIZATION_TYPES.includes(newType) && isBlank(converted.organization) && firstAuthor) {
     converted.organization = personFullName(firstAuthor);
-    if (!isBlank(firstAuthor.reading)) converted.organizationReading = firstAuthor.reading.replace(/\s+/g, '');
+    // 読み仮名が数で保存されていても落ちないよう、文字にしてから空白を除く
+    if (!isBlank(firstAuthor.reading)) converted.organizationReading = String(firstAuthor.reading).replace(/\s+/g, '');
   }
 
   const hasAuthorsField = newFields.some(field => field.key === 'authors');

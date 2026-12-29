@@ -95,7 +95,8 @@ const ReadingBulkModal = ({ references, onSave, onClose }) => {
                       id={inputId}
                       type="text"
                       className="reading-group-input"
-                      value={readingByKey[group.key]}
+                      // 開いている間に別のタブで名前が増えると、初期値のない名前が出てくるため空欄として扱う
+                      value={readingByKey[group.key] ?? ''}
                       onChange={(e) => {
                         setReadingByKey(prev => ({ ...prev, [group.key]: e.target.value }));
                         setEditedKeys(prev => new Set(prev).add(group.key));

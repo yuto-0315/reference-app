@@ -14,3 +14,6 @@ yarn-error.log*
 
 # 端末の操作記録（script コマンドの出力）。ユーザー名やホスト名が入るため公開しない
 dev
+
+# エージェントの作業用コピー（worktree）。リポジトリには入れない
+.claude/worktrees/

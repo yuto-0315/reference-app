@@ -5,6 +5,8 @@ const PERSON_LIST_KEYS = ['authors', 'originalAuthors', 'originalAuthorsEnglish'
 const PERSON_FIELDS = ['lastName', 'firstName', 'reading'];
 // 訳者は、翻訳書では人の一覧、日本語書籍などでは文字列で持つ。一覧のときだけ人の一覧としてそろえる
 const isPersonList = (key, value) => PERSON_LIST_KEYS.includes(key) || (key === 'translators' && Array.isArray(value));
+// NaN・Infinity は保存すると null に変わり、読み直したときに内容が変わってしまう（出力にも「NaN」と出る）ため、有限の数だけを数として扱う
+const isFiniteNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 
 // 手で編集したJSONなどで、著者が文字列だったり項目がオブジェクトだったりしても画面が落ちないよう、
 // 画面が想定する形（著者は姓・名・読みの文字列を持つオブジェクトの配列、その他は文字か数）にそろえる
@@ -13,7 +15,7 @@ const toPerson = (person) => {
   if (!person || typeof person !== 'object') return null;
   return Object.fromEntries(PERSON_FIELDS.map(field => [
     field,
-    typeof person[field] === 'string' || typeof person[field] === 'number' ? String(person[field]) : ''
+    typeof person[field] === 'string' || isFiniteNumber(person[field]) ? String(person[field]) : ''
   ]));
 };
 
@@ -23,7 +25,7 @@ export const sanitizeReference = (reference) => {
   Object.entries(reference).forEach(([key, value]) => {
     if (isPersonList(key, value)) {
       sanitized[key] = (Array.isArray(value) ? value : [value]).map(toPerson).filter(Boolean);
-    } else if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    } else if (typeof value === 'string' || isFiniteNumber(value) || typeof value === 'boolean') {
       sanitized[key] = value;
     }
     // オブジェクト・配列など、どの入力欄にも当てはまらない値は持ち込まない
@@ -32,7 +34,8 @@ export const sanitizeReference = (reference) => {
   return sanitized;
 };
 
-export const isKnownReferenceType = (type) => Object.prototype.hasOwnProperty.call(REFERENCE_TYPES, type);
+// ["japanese-book"] のような配列も、キーとして文字列に直されると種類に一致してしまうため、文字列だけを受け付ける
+export const isKnownReferenceType = (type) => typeof type === 'string' && Object.prototype.hasOwnProperty.call(REFERENCE_TYPES, type);
 
 /**
  * 表示時に毎回計算し直す項目（a,b,cのサフィックス）を取り除く
@@ -136,6 +139,9 @@ export const validateAndCleanData = (references) => {
  * @param {Object} newReference - 新しい参考文献
  * @returns {boolean} 既に存在する場合はtrue
  */
+// 同じ文献かどうかを比べるための文字列（参考文献一覧に出る1行）
+const toComparableText = (ref) => formatReference(migrateReferenceData(stripComputedFields(ref)));
+
 export const findDuplicate = (references, newReference) => {
   if (!Array.isArray(references) || !newReference) {
     return null;
@@ -143,7 +149,6 @@ export const findDuplicate = (references, newReference) => {
 
   // 内容ベースのチェック：参考文献一覧に出力される文字列が同じなら同じ文献とみなす
   // （別のIDで登録された同じ文献も見つけられるように）
-  const toComparableText = (ref) => formatReference(migrateReferenceData(stripComputedFields(ref)));
   const newReferenceText = toComparableText(newReference);
 
   return references.find(ref =>
@@ -246,22 +251,50 @@ const restoresLostTranslators = (existing, imported) =>
  */
 export const planImport = (existingReferences, importedData, createId) => {
   const result = { next: [...existingReferences], added: 0, updated: 0, unchanged: 0, duplicates: 0, invalid: 0 };
+  // 文献の配列でないファイルを渡されても落ちないようにする（登録済みの文献はそのまま）
+  if (!Array.isArray(importedData)) return result;
   // 同じファイルの中で同じIDが使われていても、別の文献として扱う（後ろのものが消えないように）
   const idsInFile = new Set();
   const withUniqueIds = importedData.map(ref => {
     if (!ref || typeof ref !== 'object') return ref;
     const id = ref.id ? String(ref.id) : '';
-    const uniqueId = id && !idsInFile.has(id) ? id : createId();
+    let uniqueId = id && !idsInFile.has(id) ? id : createId();
+    // 新しく作ったIDが、ファイルの前のほうに書かれていたIDと重なると、重複として黙って消えてしまうため作り直す。
+    // 作り直しても重なり続けるとき（IDの作り方が同じ値を返すなど）に止まらなくならないよう、番号を付けて必ず別のIDにする
+    for (let attempt = 1; idsInFile.has(uniqueId); attempt += 1) uniqueId = `${createId()}-${attempt}`;
     idsInFile.add(uniqueId);
     return { ...ref, id: uniqueId };
   });
+  // 整える処理は、日時のない文献に今の日時を入れる。ファイルに日時がなかった文献は、
+  // 「いちばん古い」とみなさないと、手元で直した新しい内容をファイルの古い内容で置き換えてしまう
+  const idsWithTime = new Set(withUniqueIds
+    .filter(ref => ref && typeof ref === 'object' && (ref.updatedAt || ref.createdAt))
+    .map(ref => ref.id));
+  const importedTimeOf = (ref) => (idsWithTime.has(ref.id) ? timeOf(ref) : 0);
   const { cleaned, stats } = validateAndCleanData(withUniqueIds);
   result.invalid = stats.invalidDataRemoved;
 
+  // 文献ごとに一覧の文字列を作り直すと、件数が多いと読み込みが止まったように遅くなるため、
+  // 一覧に出る文字列を数えておき、置き換え・追加のたびに数え直す
+  const textCounts = new Map();
+  const countText = (text, delta) => {
+    const count = (textCounts.get(text) || 0) + delta;
+    if (count > 0) textCounts.set(text, count);
+    else textCounts.delete(text);
+  };
+  const indexById = new Map();
+  result.next.forEach((ref, index) => {
+    countText(toComparableText(ref), 1);
+    indexById.set(ref.id, index);
+  });
+
   cleaned.forEach(ref => {
-    const existingIndex = result.next.findIndex(existing => existing.id === ref.id);
-    if (existingIndex !== -1) {
-      if (timeOf(ref) > timeOf(result.next[existingIndex]) || restoresLostTranslators(result.next[existingIndex], ref)) {
+    const existingIndex = indexById.get(ref.id);
+    if (existingIndex !== undefined) {
+      const existing = result.next[existingIndex];
+      if (importedTimeOf(ref) > timeOf(existing) || restoresLostTranslators(existing, ref)) {
+        countText(toComparableText(existing), -1);
+        countText(toComparableText(ref), 1);
         result.next[existingIndex] = ref;
         result.updated += 1;
       } else {
@@ -269,10 +302,13 @@ export const planImport = (existingReferences, importedData, createId) => {
       }
       return;
     }
-    if (isDuplicate(result.next, ref)) {
+    const text = toComparableText(ref);
+    if (textCounts.has(text)) {
       result.duplicates += 1;
       return;
     }
+    countText(text, 1);
+    indexById.set(ref.id, result.next.length);
     result.next.push({ ...ref, importedAt: new Date().toISOString() });
     result.added += 1;
   });

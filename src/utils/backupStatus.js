@@ -4,7 +4,8 @@ const BACKUP_STORAGE_KEY = 'referenceApp:lastBackup';
 
 // 内容が変わったかを見分けるための短い指紋（暗号用途ではない）
 export const fingerprintReferences = (references) => {
-  const text = JSON.stringify(references);
+  // 配列以外（undefined など）が渡されても落ちないよう、文字にできないときは空として扱う
+  const text = JSON.stringify(references) ?? '';
   let hash = 5381;
   for (let i = 0; i < text.length; i += 1) hash = ((hash * 33) ^ text.charCodeAt(i)) >>> 0;
   return `${text.length}-${hash.toString(36)}`;
@@ -13,7 +14,8 @@ export const fingerprintReferences = (references) => {
 export const readLastBackup = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(BACKUP_STORAGE_KEY));
-    return saved && saved.exportedAt ? saved : null;
+    // 記録が壊れていて日時として読めないときは「NaN日前」と出さず、記録がないものとして扱う
+    return saved && typeof saved.exportedAt === 'string' && !Number.isNaN(Date.parse(saved.exportedAt)) ? saved : null;
   } catch (error) {
     return null;
   }

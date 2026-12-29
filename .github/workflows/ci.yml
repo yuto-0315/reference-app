@@ -1,0 +1,27 @@
+# プルリクエストと main への反映のたびに、テスト・配色のコントラスト・ビルドを確かめる。
+# 公開版（docs/）は手元でビルドしてコミットする運用なので、ここでは「壊れていないか」だけを見る
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # テストは node --test --import を使うため、手元と同じ Node 22 にそろえる
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node scripts/check-theme-contrast.mjs
+      - run: npm run build

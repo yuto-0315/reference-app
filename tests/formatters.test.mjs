@@ -81,3 +81,12 @@ test('読み仮名のない文献は、同じ名前の別の文献の読み仮�
   assert.equal(isSortReadingMissing(withoutReading, lookup), false);
   assert.equal(isSortReadingMissing({ id: '3', type: 'organization-book', organization: '文化庁', title: 'C', year: 2019 }, lookup), true);
 });
+
+test('同じ著者・同じ年が27件以上あるときは、z の次を aa、ab と続ける', () => {
+  const refs = Array.from({ length: 28 }, (_, i) => ({
+    id: String(i), type: 'japanese-book', authors: [person('山田', '太郎')], title: `T${i}`, publisher: 'P', year: 2020,
+    createdAt: `2024-01-01T00:00:${String(i).padStart(2, '0')}Z`
+  }));
+  const suffixes = addYearSuffixes(refs).map(ref => ref.yearSuffix);
+  assert.deepEqual([suffixes[0], suffixes[25], suffixes[26], suffixes[27]], ['a', 'z', 'aa', 'ab']);
+});

@@ -310,15 +310,23 @@ export const getReferenceTypeFields = (type) => {
     ]
   };
 
-  return fieldConfigs[type] || fieldConfigs['japanese-book'];
+  // "constructor" や "__proto__" のような種類名でオブジェクト本来の項目を拾わないよう、定義した種類だけを見る
+  return Object.prototype.hasOwnProperty.call(fieldConfigs, type) ? fieldConfigs[type] : fieldConfigs['japanese-book'];
 };
+
+// 著者などの人の一覧。手で編集したJSONなどで配列でなかったり、null や数が混じっていたりしても落ちないよう、人の形のものだけを見る
+const toPeople = (list) => (Array.isArray(list) ? list : []).filter(person => person && typeof person === 'object');
+
+// 出力に入れられる値（文字か数）だけを文字にする。真偽値やオブジェクトは「true」「[object Object]」と出ないよう空にする
+// （数には trim などの文字の操作がないため、手で編集したJSONで名前が数になっていても落ちないよう、操作の前にも使う）
+export const toText = (value) => (typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)) ? String(value) : '');
 
 // 著者名をフォーマットするユーティリティ関数
 export const formatAuthors = (rawAuthors, isJapanese = true, forCitation = false) => {
   // 空の著者欄（「著者を追加」で増やしたまま、読み込んだJSONなど）を数えず、未入力の名は空文字にする
-  const authors = (Array.isArray(rawAuthors) ? rawAuthors : [])
-    .filter(author => author && (author.lastName || author.firstName))
-    .map(author => ({ ...author, lastName: author.lastName || '', firstName: author.firstName || '' }));
+  const authors = toPeople(rawAuthors)
+    .filter(author => author.lastName || author.firstName)
+    .map(author => ({ ...author, lastName: toText(author.lastName), firstName: toText(author.firstName) }));
   if (authors.length === 0) return '';
 
   if (forCitation) {
@@ -357,7 +365,7 @@ export const getPublicationYear = (reference) =>
 
 // 編集時に著者欄のない文献種別へ空の著者が保存されている場合があるため、名前のある著者だけを見る
 const getNamedAuthors = (reference) =>
-  (reference.authors || []).filter(author => author.lastName || author.firstName);
+  toPeople(reference.authors).filter(author => author.lastName || author.firstName);
 
 // 同一著者・同年の判定（a,b,c）に使う著者キー。既存の論文の表記がずれないよう、筆頭著者の姓で判定する
 const getSuffixGroupAuthorKey = (reference) => {
@@ -365,8 +373,9 @@ const getSuffixGroupAuthorKey = (reference) => {
     return reference.organization || '';
   }
   if (reference.type === 'translation') {
-    if (reference.originalAuthors && reference.originalAuthors.length > 0) {
-      return reference.originalAuthors[0].lastName || '';
+    const originalAuthors = toPeople(reference.originalAuthors);
+    if (originalAuthors.length > 0) {
+      return originalAuthors[0].lastName || '';
     }
     return reference.originalAuthorLastName || '';
   }
@@ -382,7 +391,7 @@ const getCitationAuthorName = (reference) => {
 
   if (reference.type === 'translation') {
     // 翻訳書の場合は原著者をカタカナで
-    const originalAuthors = (reference.originalAuthors || []).filter(author => author.lastName || author.firstName);
+    const originalAuthors = toPeople(reference.originalAuthors).filter(author => author.lastName || author.firstName);
     if (originalAuthors.length > 0) {
       // 通常の著者と同じく、3名以下は全員、4名以上は筆頭著者＋「ほか」
       return originalAuthors.length < 4
@@ -444,11 +453,13 @@ const pickSortReading = (migratedRef) => {
   }
   if (migratedRef.type === 'translation') {
     // 翻訳書の場合、原著者の読み（あれば）または姓を使用
-    if (migratedRef.originalAuthors && migratedRef.originalAuthors.length > 0) {
-      return migratedRef.originalAuthors[0].reading || migratedRef.originalAuthors[0].lastName || '';
+    const [originalAuthor] = toPeople(migratedRef.originalAuthors);
+    if (originalAuthor) {
+      return originalAuthor.reading || originalAuthor.lastName || '';
     }
-    if (migratedRef.originalAuthorsEnglish && migratedRef.originalAuthorsEnglish.length > 0) {
-      return migratedRef.originalAuthorsEnglish[0].lastName || '';
+    const [originalAuthorEnglish] = toPeople(migratedRef.originalAuthorsEnglish);
+    if (originalAuthorEnglish) {
+      return originalAuthorEnglish.lastName || '';
     }
     return migratedRef.originalAuthorLastName || '';
   }
@@ -464,7 +475,7 @@ const getSortNameKey = (migratedRef) => {
     return migratedRef.organization ? `organization:${String(migratedRef.organization).trim()}` : '';
   }
   if (migratedRef.type === 'translation') {
-    const author = (migratedRef.originalAuthors || [])[0];
+    const author = toPeople(migratedRef.originalAuthors)[0];
     return author ? `person:${author.lastName || ''}${author.firstName || ''}` : '';
   }
   const firstAuthor = getNamedAuthors(migratedRef)[0];
@@ -474,7 +485,7 @@ const getSortNameKey = (migratedRef) => {
 
 const getOwnSortReading = (migratedRef) => {
   if (migratedRef.type === 'organization-book' || migratedRef.type === 'website') return migratedRef.organizationReading || '';
-  if (migratedRef.type === 'translation') return (migratedRef.originalAuthors || [])[0]?.reading || '';
+  if (migratedRef.type === 'translation') return toPeople(migratedRef.originalAuthors)[0]?.reading || '';
   const firstAuthor = getNamedAuthors(migratedRef)[0];
   if (firstAuthor) return firstAuthor.reading || '';
   return migratedRef.composerReading || '';
@@ -530,13 +541,19 @@ export const formatCitation = (reference, page = '') => {
   }
 
   if (type === 'translation') {
-    return `(${authorName}　${displayYear}(${reference.originalYear})${pageText})`;
+    // 原書出版年が未入力の古いデータで「(undefined)」と出さないよう、そのときは括弧ごと省く
+    const originalYear = reference.originalYear ?? '';
+    const originalYearText = originalYear === '' ? '' : `(${originalYear})`;
+    return `(${authorName}　${displayYear}${originalYearText}${pageText})`;
   }
 
   return `(${authorName}　${displayYear}${pageText})`;
 };
 
 // 同一著者・同一年の文献を検出してアルファベットを付与する関数
+// 0 → a、25 → z、26 → aa、27 → ab …（同じ著者・同じ年が27件以上でも、z の次が記号「{」にならないようにする）
+const toYearSuffix = (index) => (index < 26 ? '' : toYearSuffix(Math.floor(index / 26) - 1)) + String.fromCharCode(97 + (index % 26));
+
 export const addYearSuffixes = (references) => {
   if (!Array.isArray(references) || references.length === 0) {
     return references;
@@ -544,8 +561,9 @@ export const addYearSuffixes = (references) => {
 
   const updatedReferences = references.map((ref, idx) => ({ ref: migrateReferenceData(ref), originalIndex: idx }));
 
-  // 著者（または組織）と年でグループ化
-  const groups = {};
+  // 著者（または組織）と年でグループ化。団体名が「__proto_」のような文献があっても
+  // オブジェクト本来の項目（__proto__ など）と取り違えて落ちないよう、Map を使う
+  const groups = new Map();
   updatedReferences.forEach((item) => {
     const ref = item.ref;
     const authorKey = getSuffixGroupAuthorKey(ref);
@@ -553,15 +571,15 @@ export const addYearSuffixes = (references) => {
     const year = ref.type === 'website' ? '' : getPublicationYear(ref);
 
     const groupKey = `${authorKey}_${year}`;
-    if (!groups[groupKey]) {
-      groups[groupKey] = [];
+    if (!groups.has(groupKey)) {
+      groups.set(groupKey, []);
     }
-    groups[groupKey].push(item);
+    groups.get(groupKey).push(item);
   });
 
   const finalReferences = [...references];
 
-  Object.values(groups).forEach(group => {
+  groups.forEach(group => {
     // 1件しかない場合でも、Webサイトの仕様（以前の実装）に合わせてサフィックスをつけるべきか？
     // 以前の実装： "if (websiteRefs.length > 1) { ... } else { //サフィックスなし }"
     // ユーザー要望：「発行団体が同じものに順番につけていくようにして」
@@ -576,7 +594,7 @@ export const addYearSuffixes = (references) => {
       });
 
       group.forEach((item, index) => {
-        const suffix = String.fromCharCode(97 + index); // a, b, c...
+        const suffix = toYearSuffix(index);
         finalReferences[item.originalIndex] = {
           ...item.ref,
           yearSuffix: suffix,
@@ -753,6 +771,9 @@ const formatScoreForeign = (ref) => {
   return `${endWithPeriod(composer)} ${title}${collection}.${editorText} ${catalogNumber}. ${publisherLocation}: ${publisher}, ${displayYear}`;
 };
 
+// 閲覧日の書式（2020年2月11日）。toLocaleDateString は呼ぶたびに書式を作り直して遅いため、1つを使い回す
+const ACCESS_DATE_FORMAT = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
+
 const formatWebsite = (ref) => {
   const { organization, title, url, accessDate, yearSuffix } = ref;
   // "YYYY-MM-DD" を new Date() に渡すとUTCとして解釈され、日本より西のタイムゾーンでは前日になるため、ローカル日付として組み立てる
@@ -760,14 +781,12 @@ const formatWebsite = (ref) => {
   const accessDateObj = isoDateMatch
     ? new Date(Number(isoDateMatch[1]), Number(isoDateMatch[2]) - 1, Number(isoDateMatch[3]))
     : new Date(accessDate);
+  const formattedDate = accessDate && !Number.isNaN(accessDateObj.getTime()) ? ACCESS_DATE_FORMAT.format(accessDateObj) : '';
+  // 日付として読めない閲覧日（手で編集したJSONなど）は「Invalid Date」と出さず、入力のまま出す
+  const accessDateText = accessDate && Number.isNaN(accessDateObj.getTime()) ? toText(accessDate) : formattedDate;
   // アルファベットサフィックスがあれば末尾に付加
-  const formattedDate = accessDate ? accessDateObj.toLocaleDateString('ja-JP', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  }) : '';
   const suffix = yearSuffix ? yearSuffix : '';
-  return `${organization}webサイト 「${title}」 ${url} (${formattedDate}閲覧)${suffix}`;
+  return `${organization}webサイト 「${title}」 ${url} (${accessDateText}閲覧)${suffix}`;
 };
 
 const formatAudiovisual = (ref) => {
@@ -888,7 +907,7 @@ export const migrateReferenceData = (reference) => {
 
     // 原著者の英語表記がない場合は日本語表記から推測
     if (!migratedRef.originalAuthorsEnglish && migratedRef.originalAuthors) {
-      migratedRef.originalAuthorsEnglish = migratedRef.originalAuthors.map(author => ({
+      migratedRef.originalAuthorsEnglish = toPeople(migratedRef.originalAuthors).map(author => ({
         lastName: author.lastName || '',
         firstName: author.firstName || '',
         reading: ''

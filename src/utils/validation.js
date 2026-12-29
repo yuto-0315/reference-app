@@ -28,7 +28,9 @@ export const findReferenceProblems = (reference) => {
       problems[fieldName] = `${listLabel}を1人以上入力してください`;
       return;
     }
-    people.forEach((person, index) => {
+    people.forEach((rawPerson, index) => {
+      // 手で編集したJSONなどで人の欄に null や文字列が入っていても落ちず、未入力として案内する
+      const person = rawPerson && typeof rawPerson === 'object' ? rawPerson : {};
       if (isBlank(person.lastName)) {
         problems[`${fieldName}.${index}.lastName`] = `${messagePrefix}姓は必須項目です`;
       }

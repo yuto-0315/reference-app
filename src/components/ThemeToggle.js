@@ -3,6 +3,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { themes } from '../utils/themes';
 import useDialog from '../hooks/useDialog';
 import SideNav from './SideNav';
+import { LocalErrorBoundary } from './ErrorBoundary';
 import { Check, Palette, X } from 'lucide-react';
 
 // 画面のどこにどの色が使われるかを、カードの色見本で左から順に示す
@@ -120,7 +121,11 @@ const ThemeToggle = () => {
           <span className="theme-toggle-name">{theme.name}</span>
         </span>
       </button>
-      {isPickerOpen && <ThemePickerModal onClose={closePicker} />}
+      {isPickerOpen && (
+        <LocalErrorBoundary label="テーマの一覧" onClose={closePicker}>
+          <ThemePickerModal onClose={closePicker} />
+        </LocalErrorBoundary>
+      )}
     </>
   );
 };

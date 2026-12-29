@@ -1,6 +1,6 @@
 // AIチャット（ChatGPT・Gemini・Claude など）に資料を読み取らせて、文献を登録するための処理。
 // 指示文はアプリの項目定義から作るので、項目を増やしても指示文を書き直す必要はない
-import { REFERENCE_TYPES, REFERENCE_TYPE_HINTS, getReferenceTypeFields } from './formatters';
+import { REFERENCE_TYPES, REFERENCE_TYPE_HINTS, getReferenceTypeFields, toText } from './formatters';
 import { sanitizeReference, isKnownReferenceType } from './dataUtils';
 
 export const PASTE_FIELD_LABEL = 'AIの返答を貼り付け';
@@ -68,7 +68,8 @@ const parseJson = (jsonText) => {
   }
 };
 
-const toPersonName = (person) => (typeof person === 'string' ? person : `${person?.lastName || ''}${person?.firstName || ''}`);
+// 姓や名にオブジェクトが入っていても「[object Object]」とつながないよう、文字と数だけを使う
+const toPersonName = (person) => (typeof person === 'string' ? person : `${toText(person?.lastName)}${toText(person?.firstName)}`);
 
 // 種類の項目に合う値だけを残す。文字列の欄に人名の配列が来たときは「・」でつなぐ。
 // 人名の欄に文字列が来たときは捨てずに1人分として残し、確認画面で姓と名に分けてもらう
@@ -106,7 +107,8 @@ const toCandidate = (item, today) => {
  */
 export const readAiReply = (replyText, today = new Date()) => {
   const result = { candidates: [], invalidCount: 0, error: '' };
-  if (!replyText.trim()) {
+  // 欄が空のときなど、文字列以外が渡されても落ちないようにする
+  if (typeof replyText !== 'string' || !replyText.trim()) {
     result.error = 'AIの返答を貼り付けてください';
     return result;
   }

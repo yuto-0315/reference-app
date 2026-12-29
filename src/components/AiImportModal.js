@@ -1,10 +1,11 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Copy, Info, Pencil, TriangleAlert, X } from 'lucide-react';
 import useDialog from '../hooks/useDialog';
 import ReferenceFormModal from './ReferenceFormModal';
 import { buildAiPrompt, readAiReply, PASTE_FIELD_LABEL } from '../utils/aiImport';
 import { findReferenceProblems } from '../utils/validation';
-import { findDuplicate } from '../utils/dataUtils';
+import { findDuplicateCached } from '../utils/duplicateLookup';
+import { copyText } from '../utils/clipboard';
 import { REFERENCE_TYPES, formatReference, getReferenceTypeFields, migrateReferenceData } from '../utils/formatters';
 
 const PROMPT_COPIED_FEEDBACK_MS = 3000;
@@ -23,7 +24,7 @@ const reviewCandidates = (candidates, references) => {
   return candidates.map(candidate => {
     const problems = findReferenceProblems(candidate.reference);
     const outputText = toOutputText(candidate.reference);
-    const registered = findDuplicate(references, candidate.reference);
+    const registered = findDuplicateCached(references, candidate.reference);
     const repeatsEarlier = seenTexts.has(outputText);
     seenTexts.add(outputText);
     const problemFields = Object.keys(problems).length > 0 ? describeProblemFields(candidate.reference, problems) : '';
@@ -57,16 +58,23 @@ const AiImportModal = ({ references, onRegister, onClose }) => {
   };
   const dialogRef = useDialog(true, requestClose);
 
-  const copyPrompt = () => {
+  // 閉じたあとに「コピーしました」を消すタイマーが残らないようにする
+  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+
+  const copyPrompt = async () => {
     clearTimeout(copyTimerRef.current);
-    navigator.clipboard.writeText(prompt).then(() => {
+    const copied = await copyText(prompt);
+    if (copied) {
       setCopyState('copied');
       copyTimerRef.current = setTimeout(() => setCopyState('idle'), PROMPT_COPIED_FEEDBACK_MS);
-    }).catch(() => {
-      // コピーできない環境でも、指示文を開いて自分で選んでコピーできるようにする
-      setCopyState('failed');
-      if (promptDetailsRef.current) promptDetailsRef.current.open = true;
-    });
+      return;
+    }
+    // コピーできない環境でも、指示文を開いて選んだ状態にし、自分でコピーできるようにする
+    setCopyState('failed');
+    const details = promptDetailsRef.current;
+    if (!details) return;
+    details.open = true;
+    details.querySelector('textarea')?.focus();
   };
 
   const readReply = () => {
@@ -140,7 +148,7 @@ const AiImportModal = ({ references, onRegister, onClose }) => {
                     </button>
                     <span className="ai-copy-feedback" role="status">
                       {copyState === 'copied' && <><Check size={16} />コピーしました</>}
-                      {copyState === 'failed' && 'コピーできませんでした。下の指示文を選んでコピーしてください'}
+                      {copyState === 'failed' && '自動でコピーできませんでした。下の指示文を選択してあるので、Ctrl+C（Mac は ⌘+C）でコピーしてください'}
                     </span>
                   </div>
                   <details className="ai-prompt-details" ref={promptDetailsRef}>

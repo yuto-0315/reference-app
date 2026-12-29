@@ -13,5 +13,11 @@ export const toSafeHref = (value) => {
 // DOI（「10.」で始まる識別子）を doi.org のリンクにする。「https://doi.org/10...」の形で入っていても受け付ける
 export const toDoiHref = (doi) => {
   const identifier = String(doi || '').trim().replace(/^https?:\/\/(dx\.)?doi\.org\//i, '');
-  return /^10\.\S+$/.test(identifier) ? `https://doi.org/${encodeURI(identifier)}` : null;
+  if (!/^10\.\S+$/.test(identifier)) return null;
+  try {
+    return `https://doi.org/${encodeURI(identifier)}`;
+  } catch (error) {
+    // 対になっていないサロゲート（壊れた文字）を含むとURLにできず、画面ごと落ちてしまうため、リンクにしない
+    return null;
+  }
 };

@@ -130,3 +130,23 @@
 .error-screen h1 {
   color: var(--color-text-primary);
 }
+
+/* 一覧や出力欄の一部だけが表示できなかったときの案内。色だけに頼らず、文字でも伝える */
+.local-error {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--color-text-danger);
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-onSurface);
+  line-height: 1.7;
+}
+
+.local-error p {
+  margin: 0 0 8px;
+}
+
+.local-error strong {
+  color: var(--color-text-danger);
+}
