@@ -257,8 +257,9 @@ export const planImport = (existingReferences, importedData, createId) => {
     if (!ref || typeof ref !== 'object') return ref;
     const id = ref.id ? String(ref.id) : '';
     let uniqueId = id && !idsInFile.has(id) ? id : createId();
-    // 新しく作ったIDが、ファイルの前のほうに書かれていたIDと重なると、重複として黙って消えてしまうため作り直す
-    while (idsInFile.has(uniqueId)) uniqueId = createId();
+    // 新しく作ったIDが、ファイルの前のほうに書かれていたIDと重なると、重複として黙って消えてしまうため作り直す。
+    // 作り直しても重なり続けるとき（IDの作り方が同じ値を返すなど）に止まらなくならないよう、番号を付けて必ず別のIDにする
+    for (let attempt = 1; idsInFile.has(uniqueId); attempt += 1) uniqueId = `${createId()}-${attempt}`;
     idsInFile.add(uniqueId);
     return { ...ref, id: uniqueId };
   });

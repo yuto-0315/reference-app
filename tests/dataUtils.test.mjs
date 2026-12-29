@@ -79,3 +79,9 @@ test('取り込み：訳者が消えた翻訳書は、以前に保存したフ�
   assert.equal(plan.updated, 1);
   assert.deepEqual(plan.next[0].translators, translators);
 });
+
+test('取り込み：IDの作り方が同じ値しか返さなくても、止まらずにすべて別のIDで取り込む', () => {
+  const plan = planImport([], [book('x', 'A'), { ...book('', 'B'), id: undefined }, { ...book('', 'C'), id: undefined }], () => 'x');
+  assert.deepEqual(plan.next.map(ref => ref.title), ['A', 'B', 'C']);
+  assert.equal(new Set(plan.next.map(ref => ref.id)).size, 3);
+});

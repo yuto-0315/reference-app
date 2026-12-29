@@ -551,6 +551,9 @@ export const formatCitation = (reference, page = '') => {
 };
 
 // 同一著者・同一年の文献を検出してアルファベットを付与する関数
+// 0 → a、25 → z、26 → aa、27 → ab …（同じ著者・同じ年が27件以上でも、z の次が記号「{」にならないようにする）
+const toYearSuffix = (index) => (index < 26 ? '' : toYearSuffix(Math.floor(index / 26) - 1)) + String.fromCharCode(97 + (index % 26));
+
 export const addYearSuffixes = (references) => {
   if (!Array.isArray(references) || references.length === 0) {
     return references;
@@ -591,7 +594,7 @@ export const addYearSuffixes = (references) => {
       });
 
       group.forEach((item, index) => {
-        const suffix = String.fromCharCode(97 + index); // a, b, c...
+        const suffix = toYearSuffix(index);
         finalReferences[item.originalIndex] = {
           ...item.ref,
           yearSuffix: suffix,
